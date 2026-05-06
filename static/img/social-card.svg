@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#003763"/>
+      <stop offset="60%" stop-color="#0a4a7d"/>
+      <stop offset="100%" stop-color="#155a92"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.85" cy="0.15" r="0.6">
+      <stop offset="0%" stop-color="#9FBD3B" stop-opacity="0.35"/>
+      <stop offset="70%" stop-color="#9FBD3B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <g transform="translate(110,160)">
+    <rect width="120" height="120" rx="24" fill="#9FBD3B"/>
+    <path d="M30 60l24 24 56-56" fill="none" stroke="#003763" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="280" y="270" font-family="Inter, sans-serif" font-weight="800" font-size="78" fill="#ffffff" letter-spacing="-2">ViPPO</text>
+  <text x="280" y="350" font-family="Inter, sans-serif" font-weight="700" font-size="52" fill="#ffffff" letter-spacing="-1">Smart Cashier Manager</text>
+  <text x="280" y="420" font-family="Inter, sans-serif" font-weight="500" font-size="28" fill="#9FBD3B">Documentación técnica</text>
+  <text x="280" y="475" font-family="Inter, sans-serif" font-weight="400" font-size="22" fill="#ffffff" opacity="0.85">Plataforma de gestión de licencias POS</text>
+</svg>
