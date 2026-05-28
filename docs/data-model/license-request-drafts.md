@@ -30,13 +30,15 @@ CREATE INDEX idx_drafts_updated_at ON license_request_drafts(updated_at DESC);
 | `id` | uuid | PK. |
 | `created_by` | uuid FK | Cascade con `profiles`. Si se borra el usuario, se borran sus drafts. |
 | `title` | text | Etiqueta corta que el usuario asigna ("Borrador Tienda Mar"). |
-| `payload` | jsonb | Snapshot del form. **Sin `admin_pwd`, sin `credential_apikey`.** |
+| `payload` | jsonb | Snapshot del form. **Sin `admin_pwd`, sin `credential_apikey`, sin `credential_apikey_2`, sin `credential_name_1`.** |
 | `created_at` / `updated_at` | timestamptz | Para ordenar la lista por más recientes. |
 
 ## Datos sensibles
 
 :::warning Nunca en payload
-`admin_pwd` y `credential_apikey` **nunca** se serializan al `payload`. Esos campos viven solo en estado de componente y se rellenan al re-abrir un draft.
+`admin_pwd`, `credential_apikey` y `credential_apikey_2` **nunca** se serializan al `payload`. Esos campos viven solo en memoria del componente: el password se regenera al montar y las API keys quedan vacías al re-abrir un draft.
+
+`credential_name_1` y `credential_name_2` tampoco viajan en el draft: para Banesco son literales hardcodeados (`'change'` / `'validate'`) y para otros bancos son cadenas vacías; el cliente los re-deriva en submit a partir del banco seleccionado.
 
 Esto es responsabilidad del frontend en `src/services/draft.service.ts` y los atoms de Jotai (ver [`src/lib/atoms.ts`](https://github.com/vippo/vippo-smart-cashier-manager/blob/main/src/lib/atoms.ts)).
 :::

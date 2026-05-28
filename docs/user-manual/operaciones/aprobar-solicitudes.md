@@ -87,7 +87,7 @@ Si la llamada al API ViPPO falla, verás un toast rojo con el mensaje de error. 
 - `suspension`: igual.
 - `add_boxes`: igual; si externamente sí se aplicó pero la DB falló, queda inconsistencia que debe revisar Maintainer en `audit_log`.
 
-Consultar el [audit log](./consultar-auditoria.md) para ver detalle del fallo (`*.failed` actions).
+Pídele a un Maintainer revisar el audit log (página `/audit`, restringida a maintainer) para ver detalle del fallo (`*.failed` actions).
 
 ## Errores comunes
 

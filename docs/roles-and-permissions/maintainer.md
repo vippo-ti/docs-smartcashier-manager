@@ -19,7 +19,8 @@ Todo lo que pueden seller, commercial_manager y operations_manager, **más**:
   - Mover una solicitud `rejected` a otro estado.
   - Editar campos de solicitudes ya aprobadas.
 - Ver y eliminar **cualquier draft** (incluyendo de otros usuarios).
-- Acceso completo al audit log.
+- **Acceso exclusivo a `/audit`** — desde la migración 018 solo `maintainer` puede leer todo el `audit_log` (Operaciones perdió ese acceso).
+- **Acceso exclusivo a `/admin/catalogs`** — la pantalla quedó gateada a maintainer; el resto de roles ve los catálogos solo embebidos en los selects (vía la edge function `catalogs`).
 
 ## Restricciones
 
@@ -38,6 +39,8 @@ Todas las rutas del sistema:
 | `/requests` | `RequestsPage` |
 | `/requests/:id` | `RequestDetailPage` |
 | `/users` | `UserManagementPage` |
+| `/reports` | `ReportsPage` |
+| `/admin/catalogs` | `CatalogsPage` |
 | `/audit` | `AuditLogPage` |
 
 ## Edge function exclusiva
@@ -65,7 +68,7 @@ Si `status` cambia de `inactive → active`, además:
 
 ## Auditoría
 
-Cada acción de maintainer queda en `audit_log` con `user_role='maintainer'`. Los managers pueden ver estas entradas.
+Cada acción de maintainer queda en `audit_log` con `user_role='maintainer'`. Desde la migración 018 **solo maintainer** puede leer todo el log (policy `audit_log: maintainer read all`); el resto de roles solo ve sus propias entradas vía `audit_log: read own`.
 
 ## Manual paso-a-paso
 

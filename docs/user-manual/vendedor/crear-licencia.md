@@ -19,7 +19,7 @@ Generar una nueva solicitud de licencia POS para un comercio. La solicitud queda
   - Email y teléfono
   - Banco y número de cuenta
   - Contraseña administrativa para el panel del comercio
-  - Permisos API a habilitar (Smart, Change, Charge, Validate)
+  - Permisos API a habilitar (Smart, Vuelto, Cobro, Validación)
   - Credencial API si aplica
 
 ## Pasos
@@ -58,13 +58,22 @@ Luego ingresa el **Número de cuenta** del banco seleccionado.
 
 | Campo | Notas |
 |-------|-------|
-| Contraseña administrativa | Mínimo 8 caracteres. La usará el comercio para entrar a su panel. |
-| Permiso "Smart" | Activado por default. Permite uso del API Smart. |
-| Permiso "Change" | Opcional. |
-| Permiso "Charge" | Opcional. |
-| Permiso "Validate" | Opcional. |
-| Nombre credencial 1 | Etiqueta descriptiva (ej. "Caja principal"). |
-| API key credencial 1 | Si el comercio ya tiene una credencial existente. |
+| Contraseña administrativa | Mínimo 8 caracteres autogenerados. La usará el comercio para entrar a su panel. Botón "Regenerar password" la sustituye. |
+| Permiso "SmartCashier" | Activado por default. API principal POS. |
+| Permiso "Vuelto" | Opcional. Cambio de divisas. |
+| Permiso "Cobro" | Opcional. Cobros directos. |
+| Permiso "Validación" | Opcional. Validación de transacciones. |
+
+#### Credenciales según el banco
+
+El formulario observa el banco seleccionado y muestra los campos de credencial correspondientes:
+
+- **Banesco (0134)**: la afiliación de "transferencia inmediata" exige **dos** credenciales con nombres fijos. El formulario pide **API Key 1 (`change`)** y **API Key 2 (`validate`)**. Ambas son obligatorias y deben tener exactamente 32 caracteres en mayúsculas/dígitos (`^[A-Z0-9]{32}$`). Los nombres `change` y `validate` los envía el cliente automáticamente como `credential_name_1` / `credential_name_2` — no aparecen como inputs en la UI.
+- **Otros bancos** (0102 Banco de Venezuela, 0114 Bancaribe, 0138 Banco Plaza): solo se muestra **API Key inicial** (`credential_apikey`). Los campos `credential_name_1`, `credential_apikey_2` y `credential_name_2` se envían vacíos.
+
+:::warning Sensibles
+La contraseña administrativa y las API keys **no se guardan en borradores** (`license_request_drafts.payload`) ni en `sessionStorage`. Al volver a abrir un borrador, esos campos quedan vacíos y se regeneran o se vuelven a tipear.
+:::
 
 ### 5. Revisar y enviar
 

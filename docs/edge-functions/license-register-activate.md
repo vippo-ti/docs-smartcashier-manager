@@ -66,19 +66,21 @@ La solicitud debe:
    SELECT * FROM license_requests
    WHERE id = $1 AND request_type = 'creation'
    ```
-3. **Construye payload merchant** desde la solicitud (no del cliente):
+3. **Construye payload merchant** desde la solicitud (no del cliente). Lee `credential_apikey_2` y `credential_name_2` desde las columnas de la fila (migración 017) — para Banesco vienen poblados; para otros bancos quedan vacíos y `credential_2` se serializa como `''`:
    ```ts
    {
      name, identification, first_name, last_name, email, phone,
      bank, bank_account, admin_pwd,
      api_smart, api_change, api_charge, api_validate,
-     credential_1: credential_apikey ? { apikey: credential_apikey } : '',
-     credential_name_1, credential_2: '', credential_name_2: ''
+     credential_1: credential_apikey   ? { apikey: credential_apikey }   : '',
+     credential_name_1,
+     credential_2: credential_apikey_2 ? { apikey: credential_apikey_2 } : '',
+     credential_name_2,
    }
    ```
 4. **`POST /agregar`** con flat body. Si no-2xx → audit `license.agregar.failed` y return 502.
 5. **`POST /crear`** con mismo merchant. Si no-2xx o `rtn !== 0` → audit `license.crear.failed` y return 502.
-6. **INSERT licenses** con datos de merchant + respuesta API (`apikey_c2p`, `apikey_p2c`, `cv_merchant`, `result`), `status='active'`, `created_by=caller.id`.
+6. **INSERT licenses** con datos de merchant + respuesta API (`apikey_c2p`, `apikey_p2c`, `cv_merchant`, `result`), `status='active'`, `created_by=caller.id`. Incluye `credential_1` / `credential_name_1` y, cuando aplica, `credential_2` / `credential_name_2` (los dos últimos quedan en `NULL` para bancos distintos de Banesco).
 7. **UPDATE license_requests**:
    ```sql
    UPDATE license_requests

@@ -35,6 +35,7 @@ const sidebars: SidebarsConfig = {
         'workflows/license-suspension',
         'workflows/add-boxes',
         'workflows/user-management',
+        'workflows/admin-change-requests',
         'workflows/state-diagrams',
       ],
     },
@@ -63,6 +64,17 @@ const sidebars: SidebarsConfig = {
 
   manualSidebar: [
     'user-manual/overview',
+    {
+      type: 'category',
+      label: 'Acceso y cuenta',
+      link: { type: 'doc', id: 'user-manual/acceso/intro' },
+      items: [
+        'user-manual/acceso/intro',
+        'user-manual/acceso/registro',
+        'user-manual/acceso/recuperar-contrasena',
+        'user-manual/acceso/enlace-magico',
+      ],
+    },
     {
       type: 'category',
       label: 'Vendedor',
@@ -95,7 +107,7 @@ const sidebars: SidebarsConfig = {
         'user-manual/operaciones/aprobar-solicitudes',
         'user-manual/operaciones/suspender-licencia',
         'user-manual/operaciones/agregar-cajas',
-        'user-manual/operaciones/consultar-auditoria',
+        'user-manual/operaciones/consultar-reportes',
         'user-manual/operaciones/faq',
       ],
     },
@@ -108,6 +120,8 @@ const sidebars: SidebarsConfig = {
         'user-manual/mantenedor/gestionar-usuarios',
         'user-manual/mantenedor/reset-password',
         'user-manual/mantenedor/overrides',
+        'user-manual/mantenedor/catalogos',
+        'user-manual/mantenedor/consultar-auditoria',
         'user-manual/mantenedor/faq',
       ],
     },
@@ -124,6 +138,7 @@ const sidebars: SidebarsConfig = {
         'data-model/licenses',
         'data-model/license-requests',
         'data-model/license-request-drafts',
+        'data-model/admin-change-requests',
         'data-model/audit-log',
         'data-model/rls-policies',
       ],
@@ -146,10 +161,32 @@ const sidebars: SidebarsConfig = {
       link: { type: 'doc', id: 'edge-functions/overview' },
       items: [
         'edge-functions/overview',
+        // Licencias · workflow clásico (license_requests)
         'edge-functions/license-register-activate',
-        'edge-functions/license-suspend',
         'edge-functions/license-add-boxes',
+        'edge-functions/license-suspend',
+        // Licencias · admin changes (admin_change_requests)
+        'edge-functions/license-set-status',
+        'edge-functions/license-update-config',
+        'edge-functions/license-update-bank',
+        'edge-functions/license-update-api',
+        'edge-functions/license-reset-admin-pwd',
+        'edge-functions/license-extras',
+        // Estructura del comercio
+        'edge-functions/branches-list',
+        'edge-functions/branch-dispatch',
+        'edge-functions/cashdesks-list',
+        'edge-functions/cashdesk-dispatch',
+        'edge-functions/cashiers-list',
+        'edge-functions/cashier-dispatch',
+        // Catálogos · reportes · sync
+        'edge-functions/catalogs',
+        'edge-functions/reports',
+        'edge-functions/licenses-sync',
+        // Usuarios y autenticación
         'edge-functions/user-update',
+        'edge-functions/auth-request-magic-link',
+        'edge-functions/auth-request-reset',
       ],
     },
     {

@@ -19,9 +19,17 @@ El sistema define 4 roles. Cada usuario tiene exactamente uno (`profiles.role`).
 | Aprobar solicitud (`pending_approval` → `approved`/`rejected`) | — | — | ✅ | ✅ |
 | Suspender licencia activa | — | — | ✅ | ✅ |
 | Agregar cajas | — | — | ✅ _(directo)_ | ✅ _(directo)_ |
-| Ver audit log | _(solo propios)_ | — | ✅ _(todos)_ | ✅ _(todos)_ |
+| Revisar cambios admin (`admin_change_requests`) | — | ✅ | — | ✅ |
+| Aprobar cambios admin (estado/config/banco/API · sucursal/caja/cajero) | — | — | ✅ | ✅ |
+| Consultar reportes | — | — | ✅ | ✅ |
+| Ver listas embebidas (sucursales/cajas/cajeros) _(read-only edge fns)_ | — | ✅ | ✅ | ✅ |
+| Ver catálogos del sistema en `/admin/catalogs` | — | — | — | ✅ |
+| Consumir la edge fn `catalogs` para selects del UI | — | ✅ | ✅ | ✅ |
+| Ver audit log | _(solo propios)_ | _(solo propios)_ | _(solo propios)_ | ✅ _(todos)_ |
 | Gestionar usuarios (activar / rol / password) | — | — | — | ✅ |
 | Override de cualquier solicitud | — | — | — | ✅ |
+
+> Existen **dos workflows de aprobación**: `license_requests` (licencias propias de Supabase) y [`admin_change_requests`](../data-model/admin-change-requests.md) (cambios sobre entidades de Trebol: estado, config, banco, toggles de API, sucursales, cajas, cajeros). Ambos siguen el patrón seller/comercial → ops/maintainer, salvo que en `admin_change_requests` **el seller no participa**.
 
 ## Mapeo a rutas
 
@@ -41,15 +49,17 @@ flowchart TD
     om --> r3
     om --> r4
     om --> r5
-    om --> r6[/audit]
+    om --> r6r[/reports]
 
     mt[maintainer] --> r1
     mt --> r2
     mt --> r3
     mt --> r4
     mt --> r5
-    mt --> r6
+    mt --> r6r
     mt --> r7[/users]
+    mt --> r8[/admin/catalogs]
+    mt --> r9[/audit]
 ```
 
 ## Cómo se enforza

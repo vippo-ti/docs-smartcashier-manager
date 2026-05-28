@@ -7,7 +7,11 @@ title: Resetear password
 
 ## Objetivo
 
-Asignar una nueva contraseña a un usuario que olvidó la suya. **Solo Maintainer puede hacerlo** — no hay flow de "olvidé mi contraseña" público.
+Asignar una nueva contraseña a un usuario que olvidó la suya.
+
+:::note Ya existe recuperación self-service
+Desde el login, cualquier usuario puede pedir un enlace de recuperación o un enlace mágico (ver [Acceso y cuenta → Recuperar contraseña](../acceso/recuperar-contrasena.md)). El reset por Maintainer descrito aquí sigue disponible como respaldo (p.ej. usuario sin acceso a su correo).
+:::
 
 ## Pasos
 

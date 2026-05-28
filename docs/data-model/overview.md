@@ -5,7 +5,7 @@ title: Visión general
 
 # Modelo de datos
 
-5 tablas en el schema `public`:
+7 tablas en el schema `public` (5 de dominio + `admin_change_requests` + `auth_email_throttle`):
 
 ```mermaid
 erDiagram
@@ -14,6 +14,7 @@ erDiagram
     profiles ||--o{ license_request_drafts : "created_by"
     profiles ||--o{ audit_log : "user_id"
     profiles ||--o{ licenses : "created_by / updated_by"
+    profiles ||--o{ admin_change_requests : "requested_by"
     license_requests ||--o| licenses : "license_id"
     licenses ||--o| license_requests : "request_id (creation)"
     licenses ||--o{ license_requests : "target_license_id (suspend / add_boxes)"
@@ -28,10 +29,10 @@ erDiagram
     licenses {
         uuid id PK
         uuid request_id FK
-        text identification UK
+        text identification
         text status
         int total_boxes
-        text cv_merchant
+        text cv_merchant UK
         text apikey_c2p
         text apikey_p2c
     }
@@ -59,7 +60,23 @@ erDiagram
         jsonb new_data
         jsonb metadata
     }
+    admin_change_requests {
+        uuid id PK
+        text entity_type
+        text entity_id
+        text change_type
+        jsonb payload
+        text status
+        uuid requested_by FK
+    }
+    auth_email_throttle {
+        text email PK
+        timestamptz last_sent_at
+        int send_count
+    }
 ```
+
+> `auth_email_throttle` no tiene FKs (clave natural = `email`) y es **service-role only**: sin policies RLS, ni `anon` ni `authenticated` la tocan. La usan las edge functions `auth-request-*`.
 
 ## Migrations
 
@@ -76,6 +93,13 @@ Las migrations viven en `supabase/migrations/` y están numeradas secuencialment
 | 007 | `007_add_boxes_workflow.sql` | Columnas `add_boxes_*` + `total_boxes` + extensión de check `request_type` |
 | 008 | `008_signup_and_user_mgmt.sql` | Hardening signup trigger (search_path) + deny direct insert + maintainer no se modifica a sí mismo |
 | 009 | `009_profiles_managers_read_all.sql` | Managers leen todos los profiles (necesario para joins en UI) |
+| 010 | `010_restrict_seller_license_reads.sql` | Restringe la visibilidad de `licenses` para seller (último tightening) |
+| 011 | `011_auth_email_throttle.sql` | Tabla `auth_email_throttle` (cooldown de emails reset/magic-link, service-role only) |
+| 012 | `012_admin_change_requests.sql` | Tabla [`admin_change_requests`](./admin-change-requests.md) + RLS (workflow de cambios admin sobre Trebol) |
+| 013 | `013_license_status_extended.sql` | `licenses.status` extendido: + `blocked` + `pending_activation` (espejo de Trebol) |
+| 014 | `014_licenses_sync_relax_constraints.sql` | `admin_pwd` / `identification` nullable + unique index en `cv_merchant` (para `licenses-sync`) |
+| 015 | `015_licenses_drop_identification_unique.sql` | Quita el unique de `identification` (el RIF no es único entre merchants) |
+| 016 | `016_admin_change_types_extend.sql` | Nuevos `change_type`: `bank_update` + `api_toggle` |
 
 ## Convenciones DB
 
@@ -92,5 +116,6 @@ Las migrations viven en `supabase/migrations/` y están numeradas secuencialment
 - [licenses](./licenses.md)
 - [license_requests](./license-requests.md)
 - [license_request_drafts](./license-request-drafts.md)
+- [admin_change_requests](./admin-change-requests.md)
 - [audit_log](./audit-log.md)
 - [RLS Policies](./rls-policies.md)

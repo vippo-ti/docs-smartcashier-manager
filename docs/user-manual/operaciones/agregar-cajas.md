@@ -73,4 +73,4 @@ Si tu organización requiere review:
 
 ## Siguiente
 
-→ [Consultar auditoría](./consultar-auditoria.md)
+→ [Consultar reportes](./consultar-reportes.md)

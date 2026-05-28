@@ -106,7 +106,7 @@ Auth: header `x-api-key` con `VIPPO_API_KEY` (secret en Supabase).
 
 - **No hay backend custom**. Todo lo "server-side" vive como edge function Deno o como RLS policy.
 - **Service role solo en edge functions**. La SPA nunca tiene service role.
-- **Datos sensibles** (`admin_pwd`, `credential_apikey`) **no se persisten en atoms** — solo en memoria de componente o en la tabla destino.
+- **Datos sensibles** (`admin_pwd`, `credential_apikey`, `credential_apikey_2`) **no se persisten en atoms** — solo en memoria de componente o en la tabla destino.
 - **Audit log append-only**: nadie en frontend puede `INSERT` ni `UPDATE`. Solo edge functions vía service role.
 - **Workflow inmutable**: cada transición de `status` está restringida por una RLS policy específica con `WITH CHECK`.
 

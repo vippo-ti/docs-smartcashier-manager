@@ -14,7 +14,9 @@ Primer filtro del workflow. Revisa solicitudes recién creadas por vendedores.
 - Revisar solicitudes en `pending_review`:
   - **Aprobar**: cambia status a `pending_approval` y registra `reviewed_by`, `reviewed_at`, `review_notes`.
   - **Rechazar**: cambia status a `rejected` y registra `rejected_by`, `rejected_at`, `rejection_reason`.
+- **Crear y revisar** cambios admin ([`admin_change_requests`](../data-model/admin-change-requests.md)): inserta en `pending_review` y los mueve a `pending_approval`/`rejected` (la aprobación final es de ops/maintainer).
 - Ver detalles de licencias.
+- Lectura de catálogos y listas (`catalogs`, `branches-list`, `cashdesks-list`, `cashiers-list`, `license-extras`) — esas edge fns incluyen `commercial_manager` en sus roles permitidos.
 
 ## Restricciones
 

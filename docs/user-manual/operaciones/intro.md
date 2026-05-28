@@ -12,7 +12,7 @@ Como **Gerencia Operaciones** eres el **aprobador final**. Tu acción dispara la
 - ✅ [Aprobar solicitudes en `pending_approval`](./aprobar-solicitudes.md)
 - ⏸️ [Suspender una licencia activa](./suspender-licencia.md)
 - ➕ [Agregar cajas a una licencia](./agregar-cajas.md)
-- 📊 [Consultar el audit log](./consultar-auditoria.md)
+- 📈 [Consultar reportes](./consultar-reportes.md)
 - ❓ [Errores comunes](./faq.md)
 
 ## Lo que NO puedes hacer
@@ -20,6 +20,7 @@ Como **Gerencia Operaciones** eres el **aprobador final**. Tu acción dispara la
 - Gestionar usuarios (eso es Maintainer).
 - Modificar tu propio perfil (Maintainer no puede tampoco — protección anti-degradación).
 - Override de solicitudes en estados terminales (`completed`, `rejected`) — Maintainer sí puede.
+- Abrir la pantalla `/admin/catalogs` ni `/audit` — ambas quedaron restringidas a Maintainer. El audit log solo te muestra tus propias entradas vía la policy `audit_log: read own`; los datos de catálogos siguen llegando a los selects del UI vía la edge function `catalogs`.
 
 ## Tu pantalla principal
 
@@ -32,7 +33,7 @@ Como **Gerencia Operaciones** eres el **aprobador final**. Tu acción dispara la
 | Dashboard | Ver licencias activas/suspendidas. |
 | Nueva licencia | Crear directamente (bypass de revisión) si es necesario. |
 | Solicitudes | Bandeja con todas las solicitudes. |
-| Auditoría | Log completo de acciones. |
+| Reportes | Consultar reportes de transacciones. |
 
 ## Importancia
 

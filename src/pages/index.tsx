@@ -10,8 +10,7 @@ function Hero() {
         <h1>ViPPO Smart Cashier Manager</h1>
         <p>
           Plataforma de gestión de licencias POS para comercios. Workflow de aprobación
-          multi-rol, integración con Supabase + edge functions y trazabilidad total vía
-          audit log.
+          multi-rol, trazabilidad total vía audit log.
         </p>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
           <Link className="vippo-cta" to="/intro">

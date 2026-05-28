@@ -59,11 +59,15 @@ CREATE INDEX idx_audit_created_at ON audit_log(created_at DESC);
 
 ## RLS Policies
 
-| Acción | Quién |
-|--------|-------|
-| `SELECT` | El propio usuario para sus entries (`user_id = auth.uid()`) |
-| `SELECT` | Operations / Maintainer | Todos los entries |
-| `INSERT` / `UPDATE` / `DELETE` | _nadie_ | Solo service role |
+| Policy | Acción | Quién |
+|--------|--------|-------|
+| `audit_log: read own` | `SELECT` | El propio usuario para sus entries (`user_id = auth.uid()` + `current_user_status() = 'active'`) |
+| `audit_log: maintainer read all` | `SELECT` | Solo `maintainer` activos (todos los entries) |
+| _ninguna_ | `INSERT` / `UPDATE` / `DELETE` | Nadie desde la API. Solo service role vía edge functions |
+
+:::note Migración 018
+La policy previa `audit_log: ops+ read all` (que daba SELECT-all a `operations_manager` + `maintainer`) fue eliminada por [`018_audit_log_maintainer_only.sql`](https://github.com/vippo/vippo-smart-cashier-manager/blob/main/supabase/migrations/018_audit_log_maintainer_only.sql) y reemplazada por `audit_log: maintainer read all`. Operations conserva acceso a sus propias entradas vía `audit_log: read own`.
+:::
 
 ## Append-only
 
@@ -73,7 +77,7 @@ Si una corrección es necesaria (raro), se inserta una nueva fila tipo `audit.co
 
 ## UI
 
-Página [`/audit`](https://github.com/vippo/vippo-smart-cashier-manager/blob/main/src/pages/AuditLogPage.tsx) (Operations + Maintainer):
+Página [`/audit`](https://github.com/vippo/vippo-smart-cashier-manager/blob/main/src/pages/AuditLogPage.tsx) (solo Maintainer; ver migración 018):
 
 - Listado paginado por `created_at DESC`.
 - Filtros por action, entity_type, user.

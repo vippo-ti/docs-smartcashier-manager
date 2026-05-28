@@ -92,6 +92,7 @@ Cada edge function debe:
 🔴 **Nunca** persistas en Jotai atoms ni en `license_request_drafts.payload`:
 - `admin_pwd`
 - `credential_apikey`
+- `credential_apikey_2`
 
 ✅ Sí pueden vivir en estado de componente (memoria, no storage) o en la fila destino tras submit.
 

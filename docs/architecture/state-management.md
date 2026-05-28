@@ -37,7 +37,7 @@ Definidos en [`src/lib/atoms.ts`](https://github.com/vippo/vippo-smart-cashier-m
 
 | Atom | Storage key | Contenido |
 |------|-------------|-----------|
-| `licenseDraftAtom` | `vippo:scratch:license` | Form `/licenses/new` (sin `admin_pwd`, sin `credential_apikey`) |
+| `licenseDraftAtom` | `vippo:scratch:license` | Form `/licenses/new` (sin `admin_pwd`, sin `credential_apikey`, sin `credential_apikey_2`, sin `credential_name_1`) |
 | `loginFormAtom` | `vippo:scratch:login` | Solo `email` (nunca password) |
 | `signupFormAtom` | `vippo:scratch:signup` | `email`, `name` |
 | `reviewNotesAtomFamily(requestId)` | `vippo:scratch:review:<id>` | Notas de modal review (per request) |
@@ -50,7 +50,9 @@ Definidos en [`src/lib/atoms.ts`](https://github.com/vippo/vippo-smart-cashier-m
 
 ### Datos sensibles excluidos
 
-`admin_pwd` y `credential_apikey` **nunca** se persisten en atoms ni en `license_request_drafts.payload`. Solo viven en memoria del componente y en la fila destino tras submit.
+`admin_pwd`, `credential_apikey` y `credential_apikey_2` **nunca** se persisten en atoms ni en `license_request_drafts.payload`. Solo viven en memoria del componente (el password se regenera al montar el form) y en la fila destino tras submit.
+
+`credential_name_1` tampoco forma parte del scratch — para Banesco (`bank === '0134'`) se envía el literal `'change'` y para otros bancos se envía vacío; el valor se deriva en cada submit a partir del banco seleccionado, no se persiste.
 
 ## Auth Context
 

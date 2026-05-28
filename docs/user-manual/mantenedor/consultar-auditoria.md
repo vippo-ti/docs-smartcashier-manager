@@ -1,5 +1,5 @@
 ---
-sidebar_position: 5
+sidebar_position: 6
 title: Consultar auditoría
 ---
 
@@ -11,7 +11,7 @@ Investigar quién hizo qué y cuándo. Indispensable para debugging, compliance 
 
 ## Pre-requisitos
 
-- Cuenta activa con rol `operations_manager` o `maintainer`.
+- Cuenta activa con rol `maintainer`. Desde la migración 018 ningún otro rol puede leer el log completo (Operations solo ve sus propias entradas vía la policy `audit_log: read own`).
 
 ## Pasos
 
@@ -81,4 +81,4 @@ Actualmente la app no tiene botón de export CSV. Para reportes:
 
 ## Siguiente
 
-→ [FAQ Operaciones](./faq.md)
+→ [FAQ Maintainer](./faq.md)

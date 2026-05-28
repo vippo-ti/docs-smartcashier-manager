@@ -25,7 +25,9 @@ Asegúrate de que:
 3. Click en **"Iniciar sesión"**.
 4. Serás redirigido al **Dashboard** (`/dashboard`) con la lista de licencias visibles según tu rol.
 
-> Si olvidaste tu contraseña, contacta a un Maintainer — solo ellos pueden resetearla desde la sección "Usuarios".
+> ¿Sin contraseña a mano? También puedes entrar con un **enlace mágico** enviado a tu correo. Ver [Acceso y cuenta](./acceso/intro.md).
+
+> ¿Olvidaste tu contraseña? Ahora puedes recuperarla tú mismo desde el login — ver [Recuperar contraseña](./acceso/recuperar-contrasena.md). Un Maintainer también puede resetearla desde la sección "Usuarios".
 
 ## Cambiar entre claro y oscuro
 
@@ -40,6 +42,8 @@ La barra lateral (Sidebar) muestra solo las opciones a las que tienes acceso:
 | Dashboard | ✅ | ✅ | ✅ | ✅ |
 | Nueva licencia | ✅ | — | ✅ | ✅ |
 | Solicitudes | — | ✅ | ✅ | ✅ |
+| Reportes | — | — | ✅ | ✅ |
+| Catálogos | — | — | ✅ | ✅ |
 | Usuarios | — | — | — | ✅ |
 | Auditoría | — | — | ✅ | ✅ |
 
@@ -47,6 +51,7 @@ La barra lateral (Sidebar) muestra solo las opciones a las que tienes acceso:
 
 Selecciona tu rol para ir a las guías específicas:
 
+- 🔑 [**Acceso y cuenta**](./acceso/intro.md) — registro, recuperar contraseña, enlace mágico (todos los roles).
 - 👤 [**Vendedor**](./vendedor/intro.md) — crear solicitudes y borradores.
 - 📋 [**Gerencia Comercial**](./comercial/intro.md) — revisar solicitudes pendientes.
 - ✅ [**Gerencia Operaciones**](./operaciones/intro.md) — aprobar y operar licencias.

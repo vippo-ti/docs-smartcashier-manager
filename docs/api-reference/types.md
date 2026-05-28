@@ -74,8 +74,10 @@ interface AuthAdapter {
 ### `LicenseStatus`
 
 ```ts
-type LicenseStatus = 'active' | 'suspended'
+type LicenseStatus = 'active' | 'suspended' | 'blocked' | 'pending_activation'
 ```
+
+`blocked` es terminal (sin transición de salida); `pending_activation` solo lo fija la creación inicial.
 
 ### `RequestStatus`
 
@@ -88,11 +90,29 @@ type RequestStatus =
   | 'completed'
 ```
 
+Nota: `RequestStatus` (workflow clásico `license_requests`) **no** incluye `'failed'`. El estado `'failed'` solo existe en `ChangeRequestStatus`, del workflow `admin_change_requests` (ver más abajo).
+
 ### `RequestType`
 
 ```ts
 type RequestType = 'creation' | 'suspension' | 'add_boxes'
 ```
+
+### `DashboardRow` / `DashboardRowStatus`
+
+```ts
+type DashboardRowStatus = LicenseStatus | 'pending'
+
+interface DashboardRow {
+  id: string
+  kind: 'license' | 'request'
+  merchant: Merchant
+  status: DashboardRowStatus
+  createdAt: string
+}
+```
+
+Fila unificada del dashboard: mezcla licencias reales y requests pendientes en una misma tabla.
 
 ### `License`
 
@@ -151,6 +171,8 @@ interface LicenseRequest {
   apiValidate: boolean
   credentialApikey?: string
   credentialName1?: string
+  credentialApikey2?: string   // Banesco-only
+  credentialName2?: string     // Banesco-only ('validate')
   // add_boxes
   addBoxesQuantity?: number
   addBoxesSucursales?: boolean
@@ -167,6 +189,9 @@ interface LicenseRequest {
 ### `Merchant`
 
 ```ts
+interface MerchantCredential { apikey: string }
+type CredentialField = MerchantCredential | string
+
 interface Merchant {
   name: string
   identification: string
@@ -181,12 +206,14 @@ interface Merchant {
   api_change: boolean
   api_charge: boolean
   api_validate: boolean
-  credential_1: string | { apikey: string }
+  credential_1: CredentialField
   credential_name_1: string
-  credential_2: string | { apikey: string }
+  credential_2: CredentialField
   credential_name_2: string
 }
 ```
+
+El helper `getCredentialApikey(field: CredentialField): string` extrae el apikey de un `CredentialField` (`''` si es string o no tiene apikey).
 
 ## Drafts
 
@@ -243,6 +270,229 @@ interface AuditEntry {
   createdAt: string
 }
 ```
+
+## Admin change requests
+
+Definidos en `src/types/admin-change-request.ts`. Workflow genérico de aprobación que apunta a entidades de Trebol. Espeja la migración `012_admin_change_requests.sql`.
+
+### `EntityType` / `ChangeType` / `ChangeRequestStatus`
+
+```ts
+type EntityType = 'merchant_license' | 'cashdesk' | 'cashier' | 'branch'
+
+type ChangeType =
+  | 'status_change'
+  | 'config_update'
+  | 'cashdesk_change'
+  | 'cashier_change'
+  | 'branch_change'
+  | 'bank_update'
+  | 'api_toggle'
+
+type ChangeRequestStatus =
+  | 'pending_review'
+  | 'pending_approval'
+  | 'approved'
+  | 'rejected'
+  | 'completed'
+  | 'failed'
+```
+
+`ChangeRequestStatus` añade `'failed'` respecto a `RequestStatus`: la edge fn marca `failed` si el Lambda externo rechaza el cambio tras la aprobación.
+
+### Payloads (discriminados por `change_type`)
+
+```ts
+// status_change — Bloqueado es terminal; 'Sin activar' no es target válido aquí
+interface StatusChangePayload {
+  new_status: 'Activo' | 'Suspendido' | 'Bloqueado'
+  reason: string
+}
+
+// config_update — solo se aplican los campos presentes (update parcial)
+interface ConfigUpdatePayload {
+  version_merchant?: string
+  id_tipo_merchant?: string
+  id_procesador?: string
+  id_tasa?: string
+  comision?: number
+  maximo_transacciones?: number
+  codigo_merchant?: string
+  tasa_bcv?: number
+  reason: string
+}
+
+// cashdesk_change — sub-discriminado por `action`
+type CashdeskChangePayload =
+  | (CashdeskTarget & { action: 'set_status'; new_status: 'Activo' | 'Suspendido' | 'Bloqueado'; reason: string })
+  | (CashdeskTarget & { action: 'remove'; reason: string })
+  | (CashdeskTarget & { action: 'change_terminal'; new_terminal: string; reason: string })
+  | (CashdeskTarget & { action: 'reset_attempts'; reason: string })
+// CashdeskTarget = { cv_merchant: string; id_caja?: string; terminal?: string }
+
+// cashier_change — openbanking_users; password va como blob ya encriptado por el cliente
+type CashierChangePayload =
+  | (CashierBase & { action: 'create'; branchCommerce: string; userName: string; password: string;
+                     firstName: string; lastName: string; phone: string; email: string; rolName: string })
+  | (CashierBase & { action: 'update'; user_id: number; userName?: string; firstName?: string;
+                     lastName?: string; phone?: string; email?: string; rolId?: number; sucursalId?: number })
+  | (CashierBase & { action: 'deactivate'; user_id: number })
+  | (CashierBase & { action: 'reset_password'; user_id: number; password: string })
+// CashierBase = { cv_merchant: string; reason: string }
+
+// branch_change — sucursales_cobromovil
+type BranchChangePayload =
+  | (BranchBase & { action: 'upsert'; branch_id?: number; sucursal: string;
+                    telefono?: string; rif?: string; tipo_cierre?: string })
+  | (BranchBase & { action: 'deactivate'; branch_id: number })
+// BranchBase = { cv_merchant: string; reason: string }
+
+// bank_update — bancos_openbanking_clientes
+interface BankUpdatePayload {
+  cod_banco: string
+  numero_cuenta?: string
+  reason: string
+}
+
+// api_toggle — branches_products, merchant-wide
+interface ApiTogglePayload {
+  products: { name: string; enabled: boolean }[]
+  reason: string
+}
+```
+
+### `ChangePayload`
+
+Unión discriminada que aparea cada `changeType` con su payload — es lo que se pasa a `createAdminChangeRequest` / `createAndApproveAdminChangeRequest`:
+
+```ts
+type ChangePayload =
+  | { changeType: 'status_change';   payload: StatusChangePayload }
+  | { changeType: 'config_update';   payload: ConfigUpdatePayload }
+  | { changeType: 'cashdesk_change'; payload: CashdeskChangePayload }
+  | { changeType: 'cashier_change';  payload: CashierChangePayload }
+  | { changeType: 'branch_change';   payload: BranchChangePayload }
+  | { changeType: 'bank_update';     payload: BankUpdatePayload }
+  | { changeType: 'api_toggle';      payload: ApiTogglePayload }
+```
+
+### `AdminChangeRequest<P>`
+
+```ts
+interface AdminChangeRequest<P = unknown> {
+  id: string
+  entityType: EntityType
+  entityId: string
+  changeType: ChangeType
+  payload: P
+  status: ChangeRequestStatus
+  requestedBy: string
+  requestedByRole: string
+  requestedByEmail?: string
+  reviewedBy?: string
+  reviewedAt?: string
+  reviewNotes?: string
+  approvedBy?: string
+  approvedAt?: string
+  approvalNotes?: string
+  rejectedBy?: string
+  rejectedAt?: string
+  rejectionReason?: string
+  externalResponse?: unknown
+  createdAt: string
+  updatedAt: string
+}
+```
+
+Aliases por payload tipado: `StatusChangeRequest`, `ConfigUpdateRequest`, `CashdeskChangeRequest`, `CashierChangeRequest`, `BranchChangeRequest`.
+
+## Estructura del comercio
+
+Tipos de las entidades listadas desde Trebol (read models).
+
+### `Branch`
+
+```ts
+interface Branch {
+  id: number
+  sucursal: string
+  telefono: string
+  rif: string
+  estatus: boolean
+  tipo_cierre: string
+  fecha_creacion: string | null
+  fecha_modificacion: string | null
+}
+```
+
+Definido en `src/types/branch.ts`.
+
+### `Cashdesk` / `EstatusCaja`
+
+```ts
+type EstatusCaja = 'Activo' | 'Suspendido' | 'Bloqueado' | 'Sin activar'
+
+interface Cashdesk {
+  id: number
+  id_caja: string
+  terminal: string
+  codigo_caja: string // siempre "*****" desde la API
+  estatus_caja: EstatusCaja | string
+  usuario_caja: string | null
+  intentos_codigo_caja: number
+  caja_admin: boolean
+  sucursal_id: number | null
+  sucursal: string | null
+  has_active_session: boolean
+  fecha_sesion: string | null
+  fecha_creacion: string | null
+  fecha_modificacion: string | null
+}
+```
+
+Definido en `src/types/cashdesk.ts`.
+
+### `Cashier`
+
+```ts
+interface Cashier {
+  id: number
+  username: string
+  first_name: string
+  last_name: string
+  phone: string
+  email: string
+  status: boolean
+  rol_id: number
+  rol_name: string | null
+  sucursal_id: number | null
+  sucursal_name: string | null
+}
+```
+
+Definido en `src/types/cashier.ts`.
+
+## API helpers
+
+Definidos en `src/types/api.ts`.
+
+### `ApiPayload` / `ApiError` / `isApiError` {#apierror}
+
+```ts
+interface ApiPayload<T> {
+  payload: T
+}
+
+interface ApiError {
+  status: number
+  message: string
+  raw?: unknown
+}
+
+function isApiError(err: unknown): err is ApiError
+```
+
+`ApiError` es la forma que lanzan todas las funciones de servicio (`throw { status, message }`). `isApiError` es el type guard para distinguirlas en `catch`/`onError`.
 
 ## Conversión row → tipo
 

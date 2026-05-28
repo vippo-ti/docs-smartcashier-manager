@@ -95,9 +95,9 @@ Wrapper de native `<select>` con estilos consistentes.
 
 ```tsx
 <Skeleton className="h-4 w-32" />
-<Skeleton.Card />
-<Skeleton.Table rows={5} />
 ```
+
+Un `<div>` con `animate-pulse` + `rounded` + `bg-slate-200`/`dark:bg-slate-800`. La forma se controla 100% por `className`. No tiene subcomponentes (`.Card` / `.Table`) — para un bloque compuesto se combinan varios `<Skeleton>`.
 
 :::warning Constraint
 **Solo Skeleton para loaders**. Nunca spinners de pantalla completa. La única excepción es el spinner inline dentro del componente `Button` cuando `loading=true`.
@@ -125,7 +125,7 @@ Modal pre-configurado para confirmaciones.
 <Logo showText={true} />
 ```
 
-Logo ViPPO: cuadrado navy con check yellow-green + texto "Vippo / Licencias".
+Logo ViPPO: `<img src="/favicon.ico">` (9×9 con `shadow-soft`) + texto opcional "Vippo / Licencias" cuando `showText` (default `true`).
 
 ## ThemeToggle
 
@@ -133,4 +133,4 @@ Logo ViPPO: cuadrado navy con check yellow-green + texto "Vippo / Licencias".
 <ThemeToggle />
 ```
 
-Botón con ícono sol/luna que cicla light → dark → system.
+Botón ícono sol/luna que **alterna light ↔ dark** (2 estados, vía `useTheme().toggle`). Vive en `src/components/layout/`, no en `ui/`.

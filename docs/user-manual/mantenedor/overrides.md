@@ -104,4 +104,4 @@ WHERE created_by = '<user-uuid>';
 
 ## Siguiente
 
-→ [FAQ Maintainer](./faq.md)
+→ [Consultar catálogos](./catalogos.md)

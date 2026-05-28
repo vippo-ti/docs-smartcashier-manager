@@ -47,6 +47,8 @@ CREATE TABLE license_requests (
   api_validate        boolean NOT NULL DEFAULT false,
   credential_apikey   text,
   credential_name_1   text,
+  credential_apikey_2 text,   -- migration 017 · Banesco "transferencia inmediata"
+  credential_name_2   text,   -- migration 017 · fijo a 'validate' para Banesco
   -- add_boxes
   add_boxes_quantity  int,
   add_boxes_sucursales boolean,
@@ -146,6 +148,10 @@ interface LicenseRequest {
   merchantName: string
   identification: string
   // ...
+  credentialApikey?: string
+  credentialName1?: string
+  credentialApikey2?: string   // Banesco-only
+  credentialName2?: string     // Banesco-only ('validate')
   addBoxesQuantity?: number
   addBoxesSucursales?: boolean
   targetLicenseId?: string

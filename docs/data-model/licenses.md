@@ -15,14 +15,14 @@ CREATE TABLE licenses (
   request_id        uuid REFERENCES license_requests(id),
   -- Merchant data (denormalized)
   merchant_name     text NOT NULL,
-  identification    text NOT NULL UNIQUE,
+  identification    text,                  -- nullable + no único (ver mig. 014/015)
   first_name        text NOT NULL,
   last_name         text NOT NULL,
   email             text NOT NULL,
   phone             text NOT NULL,
   bank              text NOT NULL,
   bank_account      text,
-  admin_pwd         text NOT NULL,
+  admin_pwd         text,                  -- nullable (mig. 014; solo lo llena esta app, no el sync)
   api_smart         boolean NOT NULL DEFAULT true,
   api_change        boolean NOT NULL DEFAULT false,
   api_charge        boolean NOT NULL DEFAULT false,
@@ -37,7 +37,8 @@ CREATE TABLE licenses (
   apikey_p2c        text,
   cv_merchant       text,
   -- Status & boxes
-  status            text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'suspended')),
+  status            text NOT NULL DEFAULT 'active'
+                      CHECK (status IN ('active', 'suspended', 'blocked', 'pending_activation')),
   total_boxes       int NOT NULL DEFAULT 1,
   created_by        uuid REFERENCES profiles(id),
   updated_by        uuid REFERENCES profiles(id),
@@ -46,9 +47,15 @@ CREATE TABLE licenses (
 );
 
 CREATE INDEX idx_licenses_status         ON licenses(status);
-CREATE INDEX idx_licenses_identification ON licenses(identification);
+CREATE INDEX idx_licenses_identification ON licenses(identification);  -- no único (mig. 015)
 CREATE INDEX idx_licenses_created_by     ON licenses(created_by);
+-- Clave única real del upsert de `licenses-sync` (mig. 014). NULL admite múltiples filas.
+CREATE UNIQUE INDEX licenses_cv_merchant_uidx ON licenses(cv_merchant);
 ```
+
+:::info Clave única: `cv_merchant`, no `identification`
+Originalmente `identification` (RIF/cédula) era `NOT NULL UNIQUE`. Para soportar [`licenses-sync`](../edge-functions/licenses-sync.md) (que espeja merchants de Trebol donde el RIF se repite entre comercios y no siempre hay `identification`/`admin_pwd`), las migraciones 014/015 hicieron ambos columnas nullable y movieron la unicidad a **`cv_merchant`**.
+:::
 
 ## Columnas
 
@@ -59,11 +66,11 @@ Se denormaliza al momento de creación para lecturas rápidas. Si el comercio ca
 | Columna | Tipo | Notas |
 |---------|------|-------|
 | `merchant_name` | text | Razón social. |
-| `identification` | text UK | RIF o cédula. Único en toda la tabla. |
+| `identification` | text | RIF o cédula. **Nullable y NO único** (mig. 014/015) — el sync de Trebol trae RIFs repetidos. |
 | `first_name` / `last_name` | text | Persona contacto. |
 | `email` / `phone` | text | Contacto. |
 | `bank` / `bank_account` | text | Código de banco (ver `src/constants/banks.ts`). |
-| `admin_pwd` | text | **Sensible**. Password para panel admin del comercio. |
+| `admin_pwd` | text | **Sensible**, nullable. Password del panel admin del comercio. Solo lo llena esta app; `licenses-sync` nunca lo toca. |
 | `api_smart` / `api_change` / `api_charge` / `api_validate` | boolean | Flags de permisos API. |
 | `credential_1` / `credential_2` | jsonb | `{ apikey: string }` o vacío. |
 | `credential_name_1` / `credential_name_2` | text | Nombre legible de cada credencial. |
@@ -77,13 +84,13 @@ Llenadas por la edge function `license-register-activate` después del `POST /cr
 | `result` | text | Mensaje del API ViPPO. |
 | `apikey_c2p` | text | API key consumer-to-provider. |
 | `apikey_p2c` | text | API key provider-to-consumer. |
-| `cv_merchant` | text | ID interno ViPPO. Necesario para `add_boxes` y `suspender`. |
+| `cv_merchant` | text **UK** | ID interno ViPPO. **Clave única real** de la tabla (upsert del sync). Necesario para `add_boxes`, `suspender` y los `*-dispatch`. |
 
 ### Workflow
 
 | Columna | Tipo | Notas |
 |---------|------|-------|
-| `status` | text check | `active` por default. Solo `license-suspend` la cambia a `suspended`. |
+| `status` | text check | 4 valores (espejo de Trebol `estatus_merchant`, mig. 013): `active` (Activo), `suspended` (Suspendido), `blocked` (Bloqueado, terminal), `pending_activation` (Sin activar). Lo cambian `license-suspend`, `license-set-status` y `licenses-sync`. |
 | `total_boxes` | int | Default 1. Incrementado por `license-add-boxes`. |
 | `request_id` | uuid FK | La solicitud que originó esta licencia (tipo `creation`). |
 | `created_by` / `updated_by` | uuid FK | Quién creó/actualizó (auditoría). |
@@ -105,7 +112,7 @@ interface License {
   id: string
   requestId?: string
   merchant: Merchant
-  status: 'active' | 'suspended'
+  status: 'active' | 'suspended' | 'blocked' | 'pending_activation'  // LicenseStatus
   totalBoxes: number
   cvMerchant?: string
   activation?: {
