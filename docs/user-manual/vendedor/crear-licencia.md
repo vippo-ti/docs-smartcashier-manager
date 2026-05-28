@@ -13,33 +13,34 @@ Generar una nueva solicitud de licencia POS para un comercio. La solicitud queda
 
 - Tu cuenta debe estar activa.
 - Tener todos los datos del comercio a la mano:
-  - Nombre del comercio (razón social)
-  - Identificación (RIF/Cédula)
+  - Nombre legal del comercio (razón social)
+  - RIF (una letra `J/V/G/E/P` + 9 dígitos)
   - Nombre y apellido del representante
-  - Email y teléfono
+  - Email y teléfono (formato `58` + operadora + 7 dígitos)
   - Banco y número de cuenta
-  - Contraseña administrativa para el panel del comercio
-  - Permisos API a habilitar (Smart, Vuelto, Cobro, Validación)
-  - Credencial API si aplica
+  - Permisos API a habilitar (SmartCashier, Vuelto, Cobro, Validación)
+  - Credencial API (32 caracteres A-Z / 0-9); Banesco exige dos credenciales
+
+> La contraseña administrativa **no la traes tú**: el formulario la autogenera al abrir y puedes regenerarla con un botón.
 
 ## Pasos
 
 ### 1. Abrir el formulario
 
-Click en **"Nueva licencia"** en el menú lateral, o navega a `/licenses/new`.
+Click en **"Solicitar licencia"** en el menú lateral (ops/maintainer ven el label **"Nueva licencia"**), o navega a `/licenses/new`.
 
-> _Captura pendiente: pantalla del menú lateral con la opción Nueva licencia destacada._
+> _Captura pendiente: pantalla del menú lateral con la opción Solicitar licencia destacada._
 
-### 2. Completar la sección "Datos del comercio"
+### 2. Completar la sección "Información del negocio" + "Contacto"
 
-| Campo | Ejemplo | Notas |
+| Campo (label real en UI) | Ejemplo | Notas |
 |-------|---------|-------|
-| Nombre del comercio | "Tienda Mar Caribe C.A." | Razón social. Letras y números. |
-| Identificación | "J123456789" | RIF o cédula. Debe ser único en el sistema. |
-| Nombres | "Juan" | Persona contacto. |
-| Apellidos | "Pérez" | |
-| Email | "juan@tienda.com" | Formato email válido. |
-| Teléfono | "04141234567" | Solo dígitos. |
+| Nombre legal | "NEGOCIO C.A." | Razón social. Letras, números, espacios y `- ' . , &`. |
+| RIF | "J123456789" | Una letra (J,V,G,E,P) + 9 dígitos. |
+| Nombre | "Juan" | Persona contacto. |
+| Apellido | "Pérez" | |
+| Email | "contacto@negocio.com" | Formato email válido. |
+| Teléfono | "584141234567" | Formato `58` + operadora (424/414/412/422/416/426) + 7 dígitos. |
 
 ### 3. Seleccionar el banco
 
@@ -58,11 +59,13 @@ Luego ingresa el **Número de cuenta** del banco seleccionado.
 
 | Campo | Notas |
 |-------|-------|
-| Contraseña administrativa | Mínimo 8 caracteres autogenerados. La usará el comercio para entrar a su panel. Botón "Regenerar password" la sustituye. |
-| Permiso "SmartCashier" | Activado por default. API principal POS. |
-| Permiso "Vuelto" | Opcional. Cambio de divisas. |
-| Permiso "Cobro" | Opcional. Cobros directos. |
-| Permiso "Validación" | Opcional. Validación de transacciones. |
+| Admin password | Autogenerada al abrir el form (mínimo 8 caracteres). La usará el comercio para entrar a su panel. Botón "Regenerar password" la sustituye. El hint en UI dice "Generado automáticamente — guárdalo". |
+| Permiso "SmartCashier" | API principal POS. Inicia **desactivado** — actívalo si aplica. |
+| Permiso "Vuelto" | Cambio de divisas. Inicia desactivado. |
+| Permiso "Cobro" | Cobros directos. Inicia desactivado. |
+| Permiso "Validación" | Validación de transacciones. Inicia desactivado. |
+
+> Los cuatro permisos arrancan sin marcar; selecciona los que aplican antes de enviar.
 
 #### Credenciales según el banco
 
@@ -77,19 +80,19 @@ La contraseña administrativa y las API keys **no se guardan en borradores** (`l
 
 ### 5. Revisar y enviar
 
-Click en **"Crear solicitud"**. Si todo es válido:
+Click en **"Enviar solicitud"** (ese es el label real del botón para vendedor; ops/maintainer ven **"Crear licencia"** porque ejecutan bypass directo). Si todo es válido:
 
 - La solicitud se crea con `status = pending_review`.
-- Recibes un toast verde: "Solicitud creada exitosamente".
-- Eres redirigido al detalle de tu solicitud (`/requests/:id`).
+- Recibes un toast verde: **"Solicitud enviada — pendiente de revisión"**.
+- Eres redirigido al **Dashboard** (`/dashboard`). **No** te redirige al detalle de la solicitud — guarda tú la referencia si necesitas el link.
 
-> _Captura pendiente: toast de éxito + redirect._
+> _Captura pendiente: toast de éxito + redirect al Dashboard._
 
 ## Resultado esperado
 
 - Una nueva fila en la tabla `license_requests` con tu user ID.
 - Visible en `/requests` para Gerencia Comercial.
-- **No** visible en tu Dashboard (el Dashboard muestra licencias _completadas_, no solicitudes en proceso).
+- **No** visible en tu Dashboard como licencia completada (el Dashboard muestra licencias activas/suspendidas y, para roles con acceso global, también las solicitudes de creación pendientes).
 
 ## Errores comunes
 

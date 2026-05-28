@@ -13,14 +13,6 @@ Como **Gerencia Comercial** eres el **primer filtro** del workflow. Revisas las 
 - ✅ [Aprobar o rechazar una revisión](./aprobar-rechazar-revision.md)
 - ❓ [Errores comunes](./faq.md)
 
-## Lo que NO puedes hacer
-
-- Crear solicitudes nuevas (eso lo hacen los vendedores).
-- Aprobar solicitudes en `pending_approval` (eso es Gerencia Operaciones).
-- Suspender licencias activas.
-- Gestionar usuarios.
-- Ver el audit log (solo Operaciones y Maintainer).
-
 ## Tu pantalla principal
 
 Al iniciar sesión verás el **Dashboard** con todas las licencias activas y suspendidas. Pero tu trabajo principal está en `/requests`.

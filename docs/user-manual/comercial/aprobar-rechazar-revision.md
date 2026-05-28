@@ -13,45 +13,49 @@ Decidir si una solicitud avanza al siguiente paso del workflow (Operaciones) o s
 
 - Estar en `/requests/:id` con una solicitud en estado `pending_review`.
 
-## Aprobar (pasar a Operaciones)
+## Abrir el modal de revisión
 
-### 1. Click en "Aprobar revisión"
+### 1. Click en "Revisar solicitud"
 
-Botón verde en la parte superior derecha del detalle.
+En `/requests/:id` la parte superior derecha tiene un **único** botón **"Revisar solicitud"**. No hay botones separados de aprobar/rechazar en la página.
 
-> _Captura pendiente: botones Aprobar / Rechazar._
+> _Captura pendiente: botón "Revisar solicitud"._
 
-### 2. Se abre el modal de revisión
+### 2. Se abre el modal "Revisar solicitud"
 
-Tiene un campo de **Notas** (opcional) — se quedan en `review_notes` y son visibles para Operaciones.
+Dentro del modal verás:
+
+- Un resumen del merchant (o de la licencia objetivo en `add_boxes`).
+- Un campo de **Notas (opcional)** — se persisten en `review_notes` y son visibles para Operaciones.
+
+En el footer del modal hay **dos botones**: **"Aprobar"** (primary) y **"Rechazar"** (danger). El campo de notas es compartido entre ambas acciones.
 
 > Recomendamos siempre dejar nota cuando hay algo destacable: "Cliente VIP", "Verificado con vendedor por teléfono", etc.
 
-### 3. Click en "Confirmar aprobación"
+## Aprobar (pasar a Operaciones)
+
+Click en **"Aprobar"** dentro del modal:
 
 - La solicitud pasa a `pending_approval`.
 - Se registran `reviewed_by`, `reviewed_at`, `review_notes`.
-- Recibes toast verde: "Revisión aprobada".
+- Toast verde: **"Solicitud aprobada — pasa a Operaciones"**.
 - La solicitud sale de tu bandeja `pending_review`.
 
 ## Rechazar
 
-### 1. Click en "Rechazar"
+Click en **"Rechazar"** dentro del mismo modal. El texto del cuadro de Notas pasa a usarse como razón del rechazo (campo `rejection_reason`).
 
-Botón rojo en la parte superior derecha.
+> El campo está marcado como **opcional** en la UI — el cliente no exige texto. Aun así, **siempre** deja una razón clara, porque el vendedor sólo ve eso para corregir:
+>
+> - ❌ "rechazado" (mala razón).
+> - ✅ "Falta número de teléfono válido. Reenviar con el dato correcto."
+> - ✅ "Cliente con cuenta bancaria no aprobada. Usar Banco de Venezuela."
 
-### 2. Modal de rechazo
-
-Campo **Razón del rechazo** (obligatorio). Sé específico — el vendedor lo verá:
-
-- ❌ "rechazado" (mala razón).
-- ✅ "Falta número de teléfono válido. Reenviar con el dato correcto."
-- ✅ "Cliente con cuenta bancaria no aprobada. Usar Banco de Venezuela."
-
-### 3. Click en "Confirmar rechazo"
+Resultado:
 
 - La solicitud pasa a `rejected`.
 - Se registran `rejected_by`, `rejected_at`, `rejection_reason`.
+- Toast: **"Solicitud rechazada"**.
 - El vendedor verá la razón en el detalle.
 - **No se puede revertir.** Si fue error, pide al vendedor que cree una nueva.
 
@@ -78,7 +82,7 @@ Cada acción queda registrada en `audit_log` con:
 |---------|-------|----------|
 | "El estado de la solicitud cambió" | Otro Comercial la procesó antes | Refrescar la página. |
 | "No autorizado" | Tu cuenta fue desactivada | Contactar Maintainer. |
-| "Razón del rechazo requerida" | Submitiste rechazo sin texto | Escribir razón clara. |
+| "Error al procesar la solicitud" | Falla genérica al guardar | Revisar conexión y reintentar. |
 
 ## Siguiente
 

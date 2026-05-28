@@ -64,13 +64,15 @@ WHERE id = '<license-id>';
 
 ### Reactivar licencia suspendida
 
+> El flujo normal es el botón **"Reactivar"** en `/licenses/:id` (visible para `operations_manager` y `maintainer` cuando la licencia está `suspended`). Invoca la edge function `license-set-status` con `new_status='Activo'` y coordina el cambio con Trebol automáticamente. Sólo recurre al SQL de abajo como último override si el flujo UI no funciona.
+
 ```sql
 UPDATE licenses
 SET status = 'active', updated_by = '<your-uuid>', updated_at = now()
 WHERE id = '<license-id>';
 ```
 
-⚠️ Coordinar con ViPPO externo — el comercio sigue suspendido en su lado hasta que reactives ahí también.
+⚠️ Si lo haces por SQL, coordina con ViPPO/Trebol externo — el comercio sigue suspendido en su lado hasta que reactives ahí también.
 
 ## Borrar drafts ajenos
 

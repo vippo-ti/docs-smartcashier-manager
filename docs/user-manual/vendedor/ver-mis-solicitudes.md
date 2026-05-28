@@ -11,12 +11,12 @@ Saber en qué etapa del workflow está cada una de tus solicitudes.
 
 ## Dónde verlas
 
-Como vendedor **no tienes acceso a `/requests`** (esa página es para gerencias). Tus solicitudes en proceso las ves desde:
+Como vendedor **no tienes acceso a la lista `/requests`** (esa página es para gerencias). Tus solicitudes en proceso las ves desde:
 
-1. **Toast tras crearlas**: te redirige a `/requests/:id` automáticamente. Puedes guardar ese link.
+1. **Tras crearlas el sistema te redirige al Dashboard** (`/dashboard`) con el toast "Solicitud enviada — pendiente de revisión". **No** te redirige al detalle de la solicitud (`/requests/:id`).
 2. **Detalle directo**: si conoces el ID, navega a `/requests/<id>`. RLS te permite ver solo las tuyas.
 
-> Si solo navegas con el menú lateral, una vez fuera de la página de detalle perderás la referencia al ID. Te recomendamos mantener un registro propio (planilla, email).
+> Como no hay redirect ni link automático al detalle, te recomendamos anotar tú el ID/URL si necesitas volver (planilla, email).
 
 ## Estados posibles
 

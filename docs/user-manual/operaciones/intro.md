@@ -15,24 +15,17 @@ Como **Gerencia Operaciones** eres el **aprobador final**. Tu acción dispara la
 - 📈 [Consultar reportes](./consultar-reportes.md)
 - ❓ [Errores comunes](./faq.md)
 
-## Lo que NO puedes hacer
-
-- Gestionar usuarios (eso es Maintainer).
-- Modificar tu propio perfil (Maintainer no puede tampoco — protección anti-degradación).
-- Override de solicitudes en estados terminales (`completed`, `rejected`) — Maintainer sí puede.
-- Abrir la pantalla `/admin/catalogs` ni `/audit` — ambas quedaron restringidas a Maintainer. El audit log solo te muestra tus propias entradas vía la policy `audit_log: read own`; los datos de catálogos siguen llegando a los selects del UI vía la edge function `catalogs`.
-
 ## Tu pantalla principal
 
 `/requests` con filtro `pending_approval` activado. Esa es tu cola de trabajo.
 
 ## Tu menú lateral
 
-| Opción | Para qué |
+| Opción (label real) | Para qué |
 |--------|----------|
 | Dashboard | Ver licencias activas/suspendidas. |
+| Aprobaciones | Bandeja con todas las solicitudes (el label en tu sidebar es **"Aprobaciones"**, no "Solicitudes"). |
 | Nueva licencia | Crear directamente (bypass de revisión) si es necesario. |
-| Solicitudes | Bandeja con todas las solicitudes. |
 | Reportes | Consultar reportes de transacciones. |
 
 ## Importancia

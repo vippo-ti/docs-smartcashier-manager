@@ -14,13 +14,6 @@ Como **Vendedor** tu rol es crear nuevas solicitudes de licencia para los comerc
 - 💾 [Guardar y recuperar borradores](./usar-borradores.md)
 - ❓ [Errores comunes](./faq.md)
 
-## Lo que NO puedes hacer
-
-- Ver solicitudes de otros vendedores.
-- Aprobar o rechazar solicitudes (eso lo hace Gerencia Comercial y Operaciones).
-- Suspender o modificar licencias activas.
-- Ver el panel de Usuarios o Auditoría.
-
 ## Tu pantalla principal
 
 Al iniciar sesión verás el **Dashboard** con la lista de licencias. Como vendedor solo ves licencias en las que tu solicitud quedó completada.
@@ -32,9 +25,7 @@ Al iniciar sesión verás el **Dashboard** con la lista de licencias. Como vende
 | Opción | Para qué |
 |--------|----------|
 | Dashboard | Ver licencias completadas. |
-| Nueva licencia | Crear una solicitud nueva. |
-
-> No verás "Solicitudes", "Usuarios" ni "Auditoría". Eso es esperado.
+| Solicitar licencia | Crear una solicitud nueva. |
 
 ## Empezar
 

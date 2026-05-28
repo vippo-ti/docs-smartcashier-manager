@@ -18,7 +18,7 @@ Tomar la decisión final sobre solicitudes que ya pasaron revisión comercial. T
 
 ### 1. Abrir la bandeja
 
-Click en **"Solicitudes"** y filtra por estado `pending_approval`.
+Click en **"Aprobaciones"** en el menú lateral (ese es el label real para tu rol) y filtra por estado `pending_approval`.
 
 ### 2. Click en una solicitud
 
@@ -29,20 +29,22 @@ Detalle en `/requests/:id`. Verás:
 - Vendedor original.
 - Tipo de solicitud: `creation` / `suspension` / `add_boxes`.
 
-### 3. Decidir
+### 3. Abrir el modal de aprobación
 
-| Decisión | Botón | Resultado |
+En la parte superior derecha del detalle hay un **único** botón **"Aprobar y activar"**. No existen botones separados de aprobar/rechazar en la página — ambos viven dentro del modal.
+
+### 4. Decidir dentro del modal
+
+El modal "Aprobar solicitud" muestra el resumen del merchant (o de la licencia objetivo en `add_boxes`/`suspension`) y un campo **Notas de aprobación (opcional)**. En el footer hay dos botones:
+
+| Decisión | Botón en el footer | Resultado |
 |----------|-------|-----------|
-| Aprobar | "Aprobar solicitud" (verde) | Modal con notas → invoca edge fn |
-| Rechazar | "Rechazar" (rojo) | Modal con razón → status `rejected` |
-
-### 4. Si apruebas
-
-Modal con campo **Notas de aprobación** (opcional).
+| Aprobar | **"Aprobar y activar"** (en `creation`), **"Aprobar y agregar cajas"** (en `add_boxes`), o **"Aprobar y suspender"** (en `suspension`) | Invoca la edge fn correspondiente |
+| Rechazar | **"Rechazar"** (danger) | Reutiliza el texto de Notas como `rejection_reason`; status → `rejected` |
 
 > Recomendación: deja nota cuando hay algo notable — "Cliente VIP aprobado fast-track", "Verificado con compliance".
 
-Click "Confirmar aprobación":
+Al confirmar la aprobación:
 
 ```mermaid
 sequenceDiagram

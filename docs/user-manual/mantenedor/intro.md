@@ -17,13 +17,11 @@ Como **Maintainer** eres el superrol del sistema. Tienes todas las capacidades d
 
 Adicional: todo lo que pueden Vendedor, Comercial y Operaciones.
 
-## Lo que NO puedes hacer
+## Sobre tu propia cuenta
 
-- **Modificarte a ti mismo**. La policy `profiles: maintainer update others` te bloquea explícitamente. No puedes cambiar tu propio rol, status ni password desde la UI. Esto previene auto-degradación accidental.
+Tu **contraseña** la cambias tú mismo vía el flujo self-service desde el login (`/forgot-password` o `/magic-link`).
 
-  Si necesitas cambios en tu cuenta:
-  - Otro Maintainer debe hacerlo.
-  - O modificación directa en DB por un dev autorizado.
+Para cambios de **rol o estado** en tu propia cuenta, otro Maintainer debe hacerlo desde "Usuarios" (la policy `profiles: maintainer update others` bloquea la auto-edición — protección anti-degradación accidental).
 
 ## Tu menú lateral
 
@@ -41,7 +39,7 @@ Adicional: todo lo que pueden Vendedor, Comercial y Operaciones.
 
 1. **Activar nuevos usuarios**: signups quedan en `inactive`. Sin tu intervención no operan.
 2. **Asignar roles**: el rol default es `seller`; tú asignas managers cuando corresponda.
-3. **Resetear passwords**: no hay flow de "olvidé mi contraseña" — solo tú resuelves.
+3. **Resetear passwords**: existe flow de "olvidé mi contraseña" self-service; tú lo usas como respaldo cuando el usuario no tiene acceso a su correo.
 4. **Investigar incidentes**: cuando una edge function falla o hay datos inconsistentes, eres el escalón final.
 5. **Override de excepciones**: solicitudes en estados terminales que necesitan corrección.
 

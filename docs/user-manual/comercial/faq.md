@@ -31,7 +31,7 @@ Sí, no hay límite duro razonable. Pero sé conciso — Operaciones la lee.
 
 ### "Aprobé y la solicitud no aparece en `pending_approval`"
 
-Refresca la página. Tanstack Query usa `staleTime: 0` y debería refrescar al re-navegar. Si persiste, problema de red.
+Refresca la página. Tanstack Query usa `staleTime: 30s` por defecto, así que tras ese tiempo o al re-navegar verás el cambio. Si persiste, problema de red.
 
 ### "¿Veo cuántas solicitudes ha rechazado un Vendedor?"
 

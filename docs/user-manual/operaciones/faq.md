@@ -15,14 +15,7 @@ Las aprobaciones quedarán fallando. Marca las solicitudes urgentes y reintenta 
 
 ### "Necesito reactivar una licencia suspendida"
 
-No hay edge function para esto. Maintainer debe hacerlo manualmente en DB:
-
-```sql
-UPDATE licenses SET status='active', updated_by='<your-uuid>'
-WHERE id='<license-id>';
-```
-
-Y luego coordinar con ViPPO externo para reactivar el comercio (depende del API).
+Hay flujo UI: en `/licenses/:id`, cuando la licencia está `suspended`, aparece el botón **"Reactivar"** (primary). Llama a la edge function **`license-set-status`** con `new_status='Activo'`. Disponible para `operations_manager` y `maintainer` — no necesitas SQL ni Maintainer salvo casos excepcionales (licencia bloqueada terminal, etc.).
 
 ### "¿Puedo aprobar mis propias solicitudes?"
 
@@ -30,7 +23,7 @@ Sí. Si creaste una solicitud directamente (bypass de seller), puedes aprobarla 
 
 ### "Maintainer ve cosas que yo no. ¿Por qué?"
 
-Maintainer tiene acceso a `/users` y puede modificar cualquier solicitud. Tú no. Es por diseño.
+Maintainer tiene acceso a `/users`, `/audit` y `/admin/catalogs` (estos dos últimos quedaron Maintainer-only desde la migración 018) y puede modificar cualquier solicitud. Tú no. Es por diseño.
 
 ### "¿Por qué Vendedor no ve `pending_approval`?"
 

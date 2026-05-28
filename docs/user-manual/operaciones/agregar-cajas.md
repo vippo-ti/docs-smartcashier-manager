@@ -21,7 +21,7 @@ Incrementar el número de cajas (puntos de venta) que un comercio puede operar b
 
 #### 1. Abrir la licencia
 
-`/licenses/:id` → botón **"Agregar cajas"**.
+`/licenses/:id` → desplázate hasta la tarjeta de **Cajas** (`CashdesksTab`); el botón **"Agregar cajas"** vive en el header de esa tarjeta, no en el header del detalle de la licencia.
 
 #### 2. Modal "Agregar cajas"
 

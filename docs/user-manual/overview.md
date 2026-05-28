@@ -12,7 +12,7 @@ Este manual te guía paso a paso por las acciones que puedes realizar **según t
 Asegúrate de que:
 
 1. Tienes una **cuenta activa**. Si te acabas de registrar, espera a que un administrador (Maintainer) active tu cuenta. Mientras tanto verás la pantalla "Cuenta pendiente de activación".
-2. Sabes **tu rol**. Lo verás en la barra superior (TopBar) junto a tu nombre. Roles posibles:
+2. Sabes **tu rol**. Lo verás en la barra superior (TopBar) junto a tu nombre (o al hacer click en tu avatar en móvil). Roles posibles:
    - **Vendedor**
    - **Gerencia Comercial**
    - **Gerencia Operaciones**
@@ -40,12 +40,12 @@ La barra lateral (Sidebar) muestra solo las opciones a las que tienes acceso:
 | Sección | Vendedor | Comercial | Operaciones | Maintainer |
 |---------|:--------:|:---------:|:-----------:|:----------:|
 | Dashboard | ✅ | ✅ | ✅ | ✅ |
-| Nueva licencia | ✅ | — | ✅ | ✅ |
-| Solicitudes | — | ✅ | ✅ | ✅ |
+| Solicitar licencia / Nueva licencia | ✅ (label: **Solicitar licencia**) | — | ✅ (label: **Nueva licencia**) | ✅ (label: **Nueva licencia**) |
+| Solicitudes / Aprobaciones | — | ✅ (label: **Solicitudes**) | ✅ (label: **Aprobaciones**) | ✅ (label: **Solicitudes**) |
 | Reportes | — | — | ✅ | ✅ |
-| Catálogos | — | — | ✅ | ✅ |
+| Catálogos | — | — | — | ✅ |
 | Usuarios | — | — | — | ✅ |
-| Auditoría | — | — | ✅ | ✅ |
+| Auditoría | — | — | — | ✅ |
 
 ## Manuales por rol
 
