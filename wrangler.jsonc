@@ -1,6 +1,6 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "vippo-smart-cashier-manager-docs",
+	"name": "docs-smartcashier-manager",
 	"compatibility_date": "2025-05-01",
 	"assets": {
 		"directory": "./build",
