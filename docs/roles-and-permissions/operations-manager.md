@@ -18,8 +18,10 @@ Aprobador final. Único rol (junto con maintainer) que dispara las llamadas a la
 - **Agregar cajas** directamente vía `addBoxesDirect()` (insert con status `approved` + invoke).
 - **Aprobar cambios admin** ([`admin_change_requests`](../data-model/admin-change-requests.md)) en `pending_approval` → disparan `license-set-status`, `license-update-config`, `license-update-bank`, `license-update-api`, o los `*-dispatch` de sucursal/caja/cajero.
 - **Resetear `admin_pwd`** de un comercio (acción directa, `license-reset-admin-pwd`).
-- **Consultar reportes** (`/reports`).
+- **Consultar reportes** (`/reports`) — sigue vigente, gateado a `['operations_manager', 'maintainer']` en el router (`ROUTES.REPORTS`).
 - Crear solicitudes propias con bypass de workflow.
+- Agrupar licencias bajo una entidad contratante (`license_groups`) al crearlas o desde `/licenses/:id` — puede crear y editar grupos, no eliminarlos.
+- Enviar feedback desde `/feedback` y ver **únicamente su propio** historial; recibe notificaciones (resolución, broadcasts del maintainer) en la campana in-app.
 
 Los datos de catálogos (estados, tipos, bancos, roles, tasas, etc.) siguen llegando al UI de Operaciones — `CashiersTab` los usa para poblar sus selects, llamando a la edge function `catalogs` directamente — pero **la pantalla `/admin/catalogs` ya no es accesible**.
 
@@ -30,6 +32,9 @@ Los datos de catálogos (estados, tipos, bancos, roles, tasas, etc.) siguen lleg
 - Aprueba/rechaza solo `pending_approval`. No retrocede solicitudes ya rejected/completed.
 - **Sin acceso a `/audit`** (migración 018 dejó el SELECT-all de `audit_log` solo a maintainer; sigue viendo sus propias entradas vía la policy `audit_log: read own`).
 - **Sin acceso a `/admin/catalogs`** (la pantalla quedó restringida a maintainer; los datos siguen disponibles para los selects del UI de Operaciones vía la edge function `catalogs`).
+- **Sin acceso a la matriz de pruebas QA** (`/qa`, `/qa/plantilla`, `/qa/:id`) — son exclusivas de `maintainer` en el router, pese a que ops es el otro rol "elevado" del sistema. No asumir acceso solo porque tiene `/reports` o el bypass de workflow.
+- **Sin acceso a reportes programados** (`/admin/scheduled-reports`) — igual de exclusivo a `maintainer`; no confundir con `/reports` (consulta puntual), que sí tiene.
+- No puede eliminar grupos de licencias (`license_groups`) ni ver/gestionar feedback ajeno — ambas quedan reservadas a `maintainer`.
 
 ## Flujo típico
 
@@ -59,6 +64,7 @@ flowchart LR
 | `/requests` | `RequestsPage` |
 | `/requests/:id` | `RequestDetailPage` |
 | `/reports` | `ReportsPage` |
+| `/feedback` | `FeedbackPage` _(filtrado por RLS a propio)_ |
 
 ## Edge functions invocadas
 

@@ -104,5 +104,5 @@ curl -X POST https://<ref>.supabase.co/functions/v1/license-update-api \
 ## Notas
 
 - **Trust boundary**: solo se confía `request_id`; la lista `products` sale del row.
-- **Secret compartido**: usa `VIPPO_LICENSE_UPDATE_URL` con `action='api'` (la misma lambda multi-acción que `license-update-bank` y `license-reset-admin-pwd`). No aparece en la tabla de secrets de `CLAUDE.md`.
+- **Secret compartido**: usa el par `VIPPO_LICENSE_UPDATE_URL_QA` / `VIPPO_LICENSE_UPDATE_URL_PROD` con `action='api'` (la misma lambda multi-acción que `license-update-bank` y `license-reset-admin-pwd`, elegida por `envSecret('VIPPO_LICENSE_UPDATE_URL', callerEnv)`). Listado en la tabla de secrets de `CLAUDE.md`.
 - Toggles son **merchant-wide** (un permiso por producto, no por caja).

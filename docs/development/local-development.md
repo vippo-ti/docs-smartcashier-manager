@@ -8,7 +8,7 @@ title: Desarrollo local
 ## Levantar el dev server
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 Vite arranca en `http://localhost:5173` con HMR. Cambios en `src/` se reflejan al instante.

@@ -193,6 +193,100 @@ function useLicenseExtras(cvMerchant: string | undefined): UseQueryResult<Licens
 
 Query `['license-extras', cvMerchant]`. `enabled: !!cvMerchant`, `staleTime: 30s`. Estado real Trebol (banco + productos/APIs) para prefill de formularios.
 
+### `useResendCredentials()`
+
+```ts
+function useResendCredentials(): UseMutationResult<{ ok: boolean; emailed: boolean }, unknown, string>
+```
+
+Llama a `resendCredentials(cvMerchant)`. No invalida queries (no cambia datos, solo reenvía email). Toast propio de éxito/error según `emailed`.
+
+### `useAssignLicense()`
+
+```ts
+function useAssignLicense(): UseMutationResult<void, unknown, { licenseId: string; sellerId: string | null }>
+```
+
+Llama a `assignLicense`. Invalida `['licenses']` y `['license', licenseId]`. Usado por `ReassignLicenseModal`.
+
+### `useSellers(enabled = true)`
+
+```ts
+function useSellers(enabled?: boolean): UseQueryResult<SellerProfile[]>
+```
+
+Query `['sellers']`. `staleTime: 30s`... en realidad `60s`. Parámetro `enabled` permite diferir el fetch hasta que el modal que lo consume esté abierto (evita pedir la lista de sellers en cada carga de la tabla de licencias).
+
+### `useUpdateMerchantData(mode?)`
+
+```ts
+function useUpdateMerchantData(
+  mode?: 'direct' | 'request'   // default 'direct'
+): UseMutationResult<{ request: AdminChangeRequest; response?: unknown }, unknown, { cvMerchant: string; payload: MerchantDataUpdatePayload }>
+```
+
+`changeType: 'merchant_data_update'`. Update parcial de datos básicos del merchant (nombre, identificación, contacto, nombre comercial) — banco/cuenta se editan aparte vía `useUpdateLicenseBank`/`useMutateBank`. `mode='direct'` (ops/maintainer) crea+aprueba de inmediato; `mode='request'` (seller/comercial) crea en `pending_review` para el workflow de revisión. Invalida `['licenses']`, `['license']` y `['admin_change_requests']`. Consumido por `EditMerchantDataModal`, que deriva `mode` del rol del usuario logueado.
+
+## Bancos (N-bancos)
+
+Hooks de `src/hooks/useBanks.ts`, sobre `bank.service.ts` — gestión de múltiples bancos afiliados por merchant vía `changeType: 'bank_change'`.
+
+### `useBanks(cvMerchant?)`
+
+```ts
+function useBanks(cvMerchant: string | undefined): UseQueryResult<BankAffiliation[]>
+```
+
+Query `['banks', cvMerchant]`. `enabled: !!cvMerchant`, `staleTime: 30s`.
+
+### `useBankCredentialDefinitions()`
+
+```ts
+function useBankCredentialDefinitions(): UseQueryResult<BankCredentialDefinition[]>
+```
+
+Query `['bank_credential_definitions']`. `staleTime: 5min` — metadata casi estática (qué campos de credencial pide cada banco).
+
+### `useMutateBank(cvMerchant?)`
+
+```ts
+function useMutateBank(cvMerchant: string | undefined): UseMutationResult<
+  { response?: unknown }, unknown, Omit<BankMutationArgs, 'requestedByRole'>
+>
+```
+
+`changeType: 'bank_change'` vía `createAndApproveAdminChangeRequest`. Invalida `['banks', cvMerchant]` + `['admin_change_requests']`. Consumido por `BanksSection` (afiliar / editar credenciales / desafiliar).
+
+## Grupos de licencias
+
+Hooks de `src/hooks/useGroups.ts`, sobre `group.service.ts`. CRUD simple — no pasa por Trebol.
+
+### `useGroups()`
+
+```ts
+function useGroups(): UseQueryResult<MerchantGroup[]>
+```
+
+Query `['license_groups']`. `staleTime: 30s`.
+
+### `useCreateGroup()` / `useUpdateGroup()` / `useDeleteGroup()`
+
+```ts
+function useCreateGroup(): UseMutationResult<MerchantGroup, unknown, string>              // name
+function useUpdateGroup(): UseMutationResult<MerchantGroup, unknown, { id: string; name: string }>
+function useDeleteGroup(): UseMutationResult<void, unknown, string>                       // id
+```
+
+Todas invalidan `['license_groups']` en éxito.
+
+### `useUpdateLicenseGroup()`
+
+```ts
+function useUpdateLicenseGroup(): UseMutationResult<void, unknown, { licenseId: string; groupId: string | null }>
+```
+
+Llama a `updateLicenseGroup`. Invalida `['licenses']` (no el detalle individual — el grupo se ve en la tabla del dashboard).
+
 ## Admin change requests
 
 Hooks sobre el workflow genérico de `admin_change_requests`. Los `requestedByRole` / `userId` salen del contexto de auth.

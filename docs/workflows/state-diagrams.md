@@ -131,7 +131,7 @@ sequenceDiagram
 
 ## Edge function execution
 
-Patrón común al grueso de las 21 edge functions (el orden exacto de los códigos de error varía por función):
+Patrón común al grueso de las 37 edge functions (el orden exacto de los códigos de error varía por función):
 
 ```mermaid
 flowchart TD

@@ -122,7 +122,7 @@ Verifica secrets:
 supabase secrets list
 ```
 
-Debe incluir `VIPPO_API_BASE_URL` y `VIPPO_API_KEY`.
+Debe incluir los secrets que usa la función que estés depurando. No existe un `VIPPO_API_BASE_URL` único — cada endpoint upstream tiene su propio par de variables con sufijo `_QA`/`_PROD` (p.ej. `VIPPO_LICENSE_CREATE_URL_QA`, `VIPPO_LICENSE_CREATE_URL_PROD`). Consulta la sección «Edge function secrets» del `CLAUDE.md` del repo para la lista completa.
 
 Test manual:
 

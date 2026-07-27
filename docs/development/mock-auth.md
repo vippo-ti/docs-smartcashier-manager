@@ -68,7 +68,7 @@ VITE_SUPABASE_URL=https://<ref>.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=eyJ...
 ```
 
-Reinicia `npm run dev`.
+Reinicia `pnpm dev`.
 
 ## Reset de mock data
 

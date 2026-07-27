@@ -15,11 +15,35 @@ Tres categorías separadas:
 
 ## Tanstack Query
 
-Configuración en [`src/lib/queryClient.ts`](https://github.com/vippo/vippo-smart-cashier-manager/blob/main/src/lib/queryClient.ts).
-
-Convención clave: **`staleTime: 0`**. Cada `useQuery` refetchea al montar y al volver visible. Se hace explícito en cada hook, p.ej. `useLicenses`:
+Configuración en [`src/lib/queryClient.ts`](https://github.com/vippo/vippo-smart-cashier-manager/blob/main/src/lib/queryClient.ts):
 
 ```ts
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      staleTime: 30_000,
+      refetchOnWindowFocus: false,
+    },
+    mutations: {
+      retry: 0,
+    },
+  },
+});
+```
+
+Default global: **`staleTime: 30s`**, sin refetch on window focus, y las mutations no reintentan (`retry: 0`) — un submit fallido no debe reintentarse solo. La mayoría de los hooks de solo-lectura (catálogos, bancos, cashdesks/cashiers, `useLicense(id)`) heredan este default sin overridearlo.
+
+### Override a `staleTime: 0`
+
+Un subconjunto de hooks **sí** overridea a `staleTime: 0` porque alimentan el workflow de aprobación, donde múltiples usuarios (seller/commercial_manager/operations_manager/maintainer) revisan y aprueban las mismas filas casi en simultáneo y una lectura stale puede llevar a decisiones sobre datos viejos:
+
+- `useLicenses` (`src/hooks/useLicenses.ts`)
+- `useLicenseRequests` (`src/hooks/useLicenseRequests.ts`)
+- `useAdminChangeRequests` (`src/hooks/useAdminChangeRequests.ts`, dos queries)
+
+```ts
+// src/hooks/useLicenses.ts
 useQuery({
   queryKey: ['licenses'],
   queryFn: getLicenses,
@@ -27,7 +51,7 @@ useQuery({
 })
 ```
 
-Razón: el workflow cambia constantemente (multiple usuarios revisando/aprobando) y queremos datos frescos al volver al tab. Con `staleTime: 0` no es necesario invalidar manualmente tras una mutación; basta con re-navegar.
+Con `staleTime: 0` esas queries refetchean al montar y no necesitan invalidación manual tras una mutación — basta con re-navegar a la vista. Otros hooks usan valores intermedios explícitos según qué tan volátiles son sus datos, p.ej. `useAuditLog` / `useSellers` / `useUsers` (`30_000`–`60_000`) o `useCatalogs` / `useBanks` (`5 * 60 * 1000`, datos casi estáticos). Ver [`api-reference/hooks.md`](../api-reference/hooks.md) para el detalle hook por hook.
 
 ## Jotai atoms
 

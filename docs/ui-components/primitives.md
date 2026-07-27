@@ -134,3 +134,16 @@ Logo ViPPO: `<img src="/favicon.ico">` (9×9 con `shadow-soft`) + texto opcional
 ```
 
 Botón ícono sol/luna que **alterna light ↔ dark** (2 estados, vía `useTheme().toggle`). Vive en `src/components/layout/`, no en `ui/`.
+
+## Otros primitivos (`base-ui`/Radix, uso puntual)
+
+Un segundo set de primitivos vive junto a los anteriores en `src/components/ui/`, construidos sobre `@base-ui/react` / `@radix-ui/react-separator` + `class-variance-authority` (estilo shadcn) en vez del patrón a mano de `Button`/`Card`/`Modal`. Se usan donde el primitivo "clásico" no alcanza:
+
+- **`table.tsx`** (`Table`, `TableHeader`, `TableBody`, `TableRow`, `TableCell`, …) — usado por `LicenseTable`, `RequestTable`, `AdminChangeRequestList`, `AuditLogPage` y `FeedbackListView`.
+- **`dialog.tsx`** (`Dialog`, `DialogContent`, `DialogTrigger`, …) — Dialog de `@base-ui/react`; alternativa a `Modal` usada en `FeedbackDetailModal`, `SendBroadcastModal` y `NotificationDetailModal` (necesitan composición más granular que el `Modal` clásico).
+- **`textarea.tsx`** (`Textarea`) — usado en `SendBroadcastModal` y `FeedbackDetailModal`.
+- **`separator.tsx`** (`Separator`) — línea divisoria (Radix), usada en `sidebar.tsx`, `FeedbackDetailModal` y `FeedbackPage`.
+- **`progress.tsx`** (`Progress`, prop `value: number`) — barra de progreso, usada en `FeedbackSubtaskManager` para mostrar `FeedbackProgress.totalPercent`.
+- **`pagination.tsx`** + **`native-select.tsx`** — paginación de tablas; combinados en `src/components/shared/DataTablePagination.tsx` (selector de tamaño de página + controles prev/next).
+- **`sidebar.tsx`** (`SidebarProvider`, `Sidebar`, `SidebarTrigger`, …) — sidebar colapsable con soporte mobile (usa internamente `sheet.tsx` + `tooltip.tsx`). Consumido por `AppSidebar`, `TopBar` y `layouts/AppLayout.tsx` — **no confundir** con `components/layout/Sidebar.tsx` (el menú de navegación documentado en [componentes de feature](./feature-components#layout)); ambos coexisten.
+- **`sheet.tsx`** / **`tooltip.tsx`** — usados internamente por `sidebar.tsx` (drawer mobile y tooltips de íconos colapsados); sin consumidores directos fuera de ahí por ahora.

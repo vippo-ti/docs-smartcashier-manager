@@ -5,7 +5,7 @@ title: Visión general
 
 # Edge Functions
 
-21 edge functions Deno desplegadas en Supabase. Coordinan llamadas a la API ViPPO/Trebol externa y escriben al `audit_log` con service role. Hay **dos modelos de workflow** que disparan estas funciones:
+37 edge functions Deno desplegadas en Supabase. Coordinan llamadas a la API ViPPO/Trebol externa y escriben al `audit_log` con service role. Hay **dos modelos de workflow** que disparan estas funciones:
 
 - **`license_requests`** — flujo clásico sobre licencias propias de Supabase (`creation` / `suspension` / `add_boxes`). Ver [Workflows](../workflows/license-creation.md).
 - **`admin_change_requests`** — flujo genérico de aprobación para cambios sobre entidades que viven en Trebol (merchant, sucursal, caja, cajero). Ver [`admin_change_requests`](../data-model/admin-change-requests.md). Los `*-dispatch` y los `license-update-*` / `license-set-status` leen el `{request_id}` y sacan el payload de esa fila (nunca del body del cliente).

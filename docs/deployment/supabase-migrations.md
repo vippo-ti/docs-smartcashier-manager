@@ -7,7 +7,7 @@ title: Migrations Supabase
 
 ## Estructura
 
-`supabase/migrations/` con archivos numerados secuencialmente:
+`supabase/migrations/` con archivos numerados secuencialmente. A la fecha van hasta la **049**, arrancando en:
 
 ```
 001_create_profiles.sql
@@ -19,7 +19,17 @@ title: Migrations Supabase
 007_add_boxes_workflow.sql
 008_signup_and_user_mgmt.sql
 009_profiles_managers_read_all.sql
+010_restrict_seller_license_reads.sql
+...
 ```
+
+Algunas adiciones mayores en el camino hasta la 049:
+
+- **`021_environment_split.sql`** — introduce la columna `environment` (`qa`/`prod`) en `licenses`, `license_requests`, `admin_change_requests`, `license_request_drafts` y cambia el unique index de `licenses` a `(cv_merchant, environment)`. Es la base del modelo multi-entorno descrito en [Arquitectura · Environment split](../architecture/overview.md). Ver `docs/QA-SETUP.md` y `docs/PROD-SETUP.md` (en el repo de la app, no en este sitio) para el checklist operativo completo de este cutover.
+- **`022_qa_test_matrix.sql`** — tablas `qa_products` / `qa_banks` / `qa_template_tests` / `qa_deployments` / `qa_deployment_tests` / `qa_test_executions` / `qa_test_evidence` para la matriz de pruebas QA (control de cambios, solo `maintainer`).
+- **`037` en adelante** — sistema de feedback (`037_feedback_system.sql`, extendido/reescrito en `038`–`041`: tipos, schema escalable, workflow, tipos de notificación).
+- **`042_security_hardening.sql`** / **`043_fix_recursion_current_user_helpers.sql`** — endurecimiento de RLS y corrección de recursión en los helpers `current_user_role()` / `current_user_status()`.
+- **`046_scheduled_reports.sql`** — soporte para reportes programados (cron), acompañado de `048`/`049` con fixes al manejo de pause/resume del cron.
 
 Cada migration es **idempotente** (`IF NOT EXISTS`, `IF EXISTS`).
 
@@ -52,8 +62,10 @@ supabase db reset
 ### Manual
 
 ```bash
-touch supabase/migrations/010_<descripcion>.sql
+touch supabase/migrations/050_<descripcion>.sql
 ```
+
+(usa el siguiente número disponible — verifica el último con `ls supabase/migrations/ | sort -V | tail -1`, ojo que hay dos archivos `047_*` en el historial por un choque de numeración pasado; no lo repitas).
 
 Editar el archivo con DDL idempotente. Aplicar:
 
@@ -64,7 +76,7 @@ supabase db push
 ### Vía Studio
 
 1. Hacer cambios desde Supabase Studio.
-2. `supabase db diff -f 010_<descripcion>` genera el SQL.
+2. `supabase db diff -f 050_<descripcion>` genera el SQL.
 3. Revisar y commitear.
 
 ## Convenciones
@@ -91,21 +103,23 @@ No hay rollback automático. Si necesitas revertir:
 Ejemplo:
 
 ```sql
--- Migration 011: Revert column X added in 010 (no longer needed)
+-- Migration 051: Revert column X added in 050 (no longer needed)
 ALTER TABLE licenses DROP COLUMN IF EXISTS x;
 ```
 
-## Validar antes de production push
+## Validar antes de push
+
+⚠️ **Un solo proyecto Supabase sirve tanto QA (`qa.*`) como Prod (`*`)** — no hay un "proyecto prod" separado al que hacer `supabase link --project-ref <prod-ref>`. Las migrations se aplican **una sola vez** al proyecto compartido; el aislamiento QA/Prod vive en la columna `environment` por fila (migration `021`) y en el trust boundary de las edge functions, no en tener dos bases de datos. Ver `docs/QA-SETUP.md` y `docs/PROD-SETUP.md` en el repo de la app para el playbook operativo completo.
 
 ```bash
 # Reset local + aplicar migrations en clean Postgres
 supabase db reset
 
 # Probar manualmente con tu app
-npm run dev
+pnpm dev
 
-# Si OK, push a producción
-supabase link --project-ref <prod-ref>
+# Si OK, push al proyecto Supabase compartido
+supabase link --project-ref <ref>
 supabase db push
 ```
 

@@ -5,7 +5,7 @@ title: Primer arranque
 
 # Primer arranque
 
-Tras `npm run dev` deberías ver la app en [http://localhost:5173](http://localhost:5173).
+Tras `pnpm dev` deberías ver la app en [http://localhost:5173](http://localhost:5173).
 
 ## Login en mock mode
 

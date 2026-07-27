@@ -106,5 +106,5 @@ curl -X POST https://<ref>.supabase.co/functions/v1/license-update-bank \
 ## Notas
 
 - **Trust boundary**: solo se confía `request_id`; `cod_banco`/`numero_cuenta` salen del row.
-- **Secret compartido**: usa `VIPPO_LICENSE_UPDATE_URL` con `action='bank'` (la misma lambda multi-acción que `license-update-api` y `license-reset-admin-pwd`). No aparece en la tabla de secrets de `CLAUDE.md`.
+- **Secret compartido**: usa el par `VIPPO_LICENSE_UPDATE_URL_QA` / `VIPPO_LICENSE_UPDATE_URL_PROD` con `action='bank'` (la misma lambda multi-acción que `license-update-api` y `license-reset-admin-pwd`, elegida por `envSecret('VIPPO_LICENSE_UPDATE_URL', callerEnv)`). Listado en la tabla de secrets de `CLAUDE.md`.
 - **No escribe el espejo `licenses`** localmente; `old_data`/`new_data` vienen de la lambda y solo se persisten en `audit_log`.

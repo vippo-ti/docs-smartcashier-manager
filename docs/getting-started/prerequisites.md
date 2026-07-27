@@ -29,7 +29,7 @@ supabase --version
 ## Cuentas
 
 - **Supabase**: un proyecto con Postgres habilitado. Anon key y URL del proyecto.
-- **API ViPPO externa**: `VIPPO_API_BASE_URL` y `VIPPO_API_KEY` (configurados como secrets en Supabase Functions).
+- **API ViPPO externa**: no existe un único `VIPPO_API_BASE_URL` — cada edge function tiene sus propios secrets con pares `_QA`/`_PROD` por endpoint upstream (p.ej. `VIPPO_LICENSE_CREATE_URL_QA`). Consulta la sección «Edge function secrets» del `CLAUDE.md` o la página de cada función en [Edge Functions](../edge-functions/overview.md).
 
 > Si solo quieres explorar la UI, puedes usar `VITE_MOCK_AUTH=true` y saltarte Supabase por completo. Ver [Mock Auth](../development/mock-auth.md).
 

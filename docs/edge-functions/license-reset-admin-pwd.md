@@ -89,6 +89,6 @@ curl -X POST https://<ref>.supabase.co/functions/v1/license-reset-admin-pwd \
 
 - **Acción directa**: a diferencia de `license-set-status`/`-update-config`/`-update-bank`/`-update-api`, **no** lee de `admin_change_requests`. El password nunca toca esa tabla ni `external_response`.
 - **`admin_pwd` es sensible**: nunca se loguea, audita ni se devuelve en la respuesta. Solo se transmite a la lambda (`password_plain`) y por email al admin.
-- **Secret compartido**: usa `VIPPO_LICENSE_UPDATE_URL` con `action='admin_pwd'` (misma lambda multi-acción que `license-update-bank`/`-update-api`). No aparece en la tabla de secrets de `CLAUDE.md`.
+- **Secret compartido**: usa el par `VIPPO_LICENSE_UPDATE_URL_QA` / `VIPPO_LICENSE_UPDATE_URL_PROD` con `action='admin_pwd'` (misma lambda multi-acción que `license-update-bank`/`-update-api`, elegida por `envSecret('VIPPO_LICENSE_UPDATE_URL', callerEnv)`). Listado en la tabla de secrets de `CLAUDE.md`.
 - **Email best-effort**: si no hay `email` en el espejo `licenses` o el provider falla, `emailed=false` pero el reset igual queda aplicado. En ese caso el password autogenerado **no se recupera** (no se persiste en claro en ningún lado de este app).
 - **`licenses.admin_pwd` no se escribe aquí**: el cifrado vive en Trebol; el espejo no se actualiza con la credencial.

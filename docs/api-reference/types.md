@@ -500,3 +500,130 @@ Las funciones `rowToLicense()` y `rowToRequest()` en [`license.service.ts`](http
 - `snake_case` (Postgres) → `camelCase` (TypeScript).
 - Defaults para campos NULL.
 - Estructuras anidadas (`merchant`, `activation`).
+
+## Feedback {#feedback}
+
+Tipos del sistema de feedback (`feedback`, `feedback_notifications`, `feedback_subtasks`). Modelan el workflow Kanban interno para que los usuarios reporten errores / sugerencias y `maintainer` los clasifique y resuelva.
+
+### `FeedbackType`
+
+```ts
+type FeedbackType =
+  | 'error'              // bug real
+  | 'mejora'             // feature improvement
+  | 'sugerencia'         // idea suelta
+  | 'rendimiento'        // latencia / carga
+  | 'soporte'            // duda operativa
+  | 'logica_negocio'     // discrepancia con reglas de negocio
+  | 'elogio'             // (auto-resuelto, no requiere acción)
+```
+
+:::tip
+`isAutoResolved(type) === true` cuando `type === 'elogio'`. En ese caso el feedback entra directo a `status='resuelto'` y dispara notificación inmediata al autor.
+:::
+
+### `FeedbackStatus`
+
+```ts
+type FeedbackStatus =
+  | 'en_analisis'        // estado inicial (default)
+  | 'pendiente'          // aceptado por maintainer, esperando turno
+  | 'en_progreso'        // en desarrollo activo
+  | 'resuelto'           // cerrado OK (con resolution_screenshot_url opcional)
+  | 'rechazado'          // no es un bug real / no aplica
+```
+
+### `Priority` / `Urgency`
+
+```ts
+type Priority = 'baja' | 'media' | 'alta' | 'critica'
+type Urgency  = 'baja' | 'media' | 'alta' | 'critica'
+```
+
+> Mantainer puede setear ambos como `null` (aún sin triage).
+
+### `Feedback`
+
+```ts
+interface Feedback {
+  id: string
+  userId: string                    // FK a profiles
+  environment: 'qa' | 'prod'
+  routeOrScreen: string
+  note: string
+  feedbackType: FeedbackType
+  status: FeedbackStatus
+  appOrigin: 'dashboard' | 'smartcashier' | 'otro'
+  screenshotUrl: string | null
+  resolutionScreenshotUrl: string | null
+  browser: string | null            // derivado de navigator.userAgent
+  os: string | null                 // derivado de navigator.userAgent
+  screenResolution: string | null   // window.screen
+  commitHash: string | null        // seteado por maintainer al resolver
+  deploymentTimestamp: string | null
+  priority: Priority | null
+  urgency: Urgency | null
+  feasible: boolean | null          // null hasta que maintainer decide
+  analysisNotes: string | null
+  analyzedBy: string | null         // FK a profiles
+  analyzedAt: string | null
+  resolutionNotes: string | null
+  createdAt: string
+  updatedAt: string
+}
+```
+
+### `FeedbackSubtask` / `SubtaskCategory`
+
+```ts
+type SubtaskCategory = 'planificacion' | 'desarrollo' | 'pruebas' | 'produccion'
+
+interface FeedbackSubtask {
+  id: string
+  feedbackId: string                // FK a feedback
+  title: string
+  category: SubtaskCategory
+  completed: boolean
+  sortOrder: number                 // máximo existente + 1 al crear
+  createdAt: string
+  updatedAt: string
+}
+```
+
+### `FeedbackProgress`
+
+```ts
+interface FeedbackProgress {
+  totalPercent: number              // 0..100, ponderado 25% por categoría
+  byCategory: Record<SubtaskCategory, { done: number; total: number; percent: number }>
+}
+```
+
+`calculateProgress(subtasks)` pondera **25% por categoría** (`planificacion`, `desarrollo`, `pruebas`, `produccion`). Si una categoría no tiene subtareas, su 25% se cuenta como completo solo cuando el feedback está `resuelto`.
+
+### `FeedbackNotification`
+
+```ts
+type FeedbackNotificationType = 'status_changed' | 'rejected' | 'broadcast'
+
+interface FeedbackNotification {
+  id: string
+  feedbackId: string | null         // null en broadcasts
+  userId: string                    // destinatario
+  type: FeedbackNotificationType
+  message: string
+  senderId: string | null           // null = system / autogenerado
+  linkPath: string | null           // ruta in-app (allow-list)
+  linkLabel: string | null          // texto del botón "Ir"
+  readAt: string | null
+  createdAt: string
+}
+```
+
+> `linkPath` debe estar en la allow-list de `_shared/routes.ts` (`isAllowedRoute`). Si mantenier quiere apuntar a una ruta nueva, primero hay que agregarla al helper — sino la edge function `notify-broadcast` rechaza el body con 400.
+
+## Ver también
+
+- [`services.md#feedback`](./services.md#feedback) — funciones del servicio (`createFeedback`, `updateFeedback`, `createSubtask`, etc.).
+- [Sistema de feedback (workflow)](../workflows/feedback-system.md)
+- [Tablas `feedback` / `feedback_notifications` / `feedback_subtasks`](../data-model/feedback-system.md)

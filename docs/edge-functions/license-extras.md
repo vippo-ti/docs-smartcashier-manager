@@ -73,5 +73,5 @@ curl -X POST https://<ref>.supabase.co/functions/v1/license-extras \
 
 - **Read-only**: no audita (a diferencia de las mutaciones). Provee el estado actual de banco/APIs para precargar formularios antes de un `license-update-bank` / `license-update-api`.
 - **Único de este grupo que permite `commercial_manager`** (las mutaciones quedan solo en `operations_manager`/`maintainer`).
-- **Secret propio**: `VIPPO_LICENSE_EXTRAS_URL` (GET con query param). No aparece en la tabla de secrets de `CLAUDE.md`.
+- **Secret propio**: par `VIPPO_LICENSE_EXTRAS_URL_QA` / `VIPPO_LICENSE_EXTRAS_URL_PROD` (GET con query param, elegido por `envSecret('VIPPO_LICENSE_EXTRAS_URL', callerEnv)` según el header `x-environment`). Listado en la tabla de secrets de `CLAUDE.md`.
 - No expone Trebol al cliente directamente: el cliente solo ve `{ bank, products }` saneado.

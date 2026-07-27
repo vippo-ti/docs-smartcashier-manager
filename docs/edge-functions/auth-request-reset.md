@@ -17,6 +17,7 @@ POST /functions/v1/auth-request-reset
 
 - **Sin JWT** — endpoint anónimo. No llama a `verifyCallerAndGetProfile` ni a `requireRole`.
 - La protección real es el throttle por email (60s) y la lógica silenciosa de "no revelar nada".
+- Igual que las funciones autenticadas, lee `callerEnv = readEnvironment(req)` desde el header `x-environment: qa|prod` (necesario para elegir `APP_BASE_URL_QA`/`_PROD` y para el campo `environment` del audit log). Si el header falta o es inválido, `readEnvironment` lanza y el `catch` externo igual responde `{ ok: true }` (200) — el fallo es invisible al cliente.
 
 ## Request body (validado con Zod)
 
@@ -51,7 +52,7 @@ Delega en `issueAuthLink({ email, kind: 'recovery' })` (helper `_shared/auth-lin
 4. **Profile lookup**: SELECT en `profiles` por `email`.
    - Si no existe → audit `reason: 'not_found'`, retorna silenciosamente.
    - Si `status !== 'active'` → audit `reason: 'inactive'`, retorna silenciosamente.
-5. **Genera el token** vía `svc.auth.admin.generateLink({ type: 'recovery', email, options: { redirectTo } })`. `redirectTo = APP_BASE_URL + /reset-password`. Construye una URL propia con `token_hash` + `type` como query params (no usa `action_link` directo, para evitar pérdida del fragment en clientes de email). Si falla o no hay `hashed_token` → audit `reason: 'send_failed'`.
+5. **Genera el token** vía `svc.auth.admin.generateLink({ type: 'recovery', email, options: { redirectTo } })`. `redirectTo = appBaseUrl(callerEnv) + /reset-password`, donde `appBaseUrl()` (`_shared/email.ts`) resuelve `APP_BASE_URL_QA` o `APP_BASE_URL_PROD` según `callerEnv` — no existe una `APP_BASE_URL` única. Construye una URL propia con `token_hash` + `type` como query params (no usa `action_link` directo, para evitar pérdida del fragment en clientes de email). Si falla o no hay `hashed_token` → audit `reason: 'send_failed'`.
 6. **Envía vía AWS SES** (`sendPasswordResetEmail`, asunto "Restablece tu contraseña Vippo", expira en **1 hora**). Si SES falla → audit `reason: 'send_failed'`.
 7. **Audit log** en éxito: `action: 'auth.reset.requested'`, `user_role: 'anonymous'`, `entity_type: 'profile'`, `metadata: { email, reason, email_sent }`.
 
@@ -73,5 +74,5 @@ curl -X POST https://<ref>.supabase.co/functions/v1/auth-request-reset \
 - **El throttle (60s) se incrementa aunque el email no exista** — el bump ocurre antes del profile lookup. Un atacante no puede sondear cuentas observando la latencia ni el throttling.
 - **Throttle es global por email**, no por kind: comparte tabla `auth_email_throttle` con `auth-request-magic-link`. Un reset recién enviado bloquea un magic-link (y viceversa) durante 60s.
 - **El token de recovery expira en 1 hora** (vs. 15 minutos del magic-link). El label de expiración va en el cuerpo del email.
-- **Email vía AWS SES** (`_shared/email.ts`, endpoint SESv2 `outbound-emails`). Requiere secrets `SES_AWS_REGION`, `SES_AWS_ACCESS_KEY_ID`, `SES_AWS_SECRET_ACCESS_KEY`, `SES_FROM`, `APP_BASE_URL`.
+- **Email vía AWS SES** (`_shared/email.ts`, endpoint SESv2 `outbound-emails`). Requiere secrets `SES_AWS_REGION`, `SES_AWS_ACCESS_KEY_ID`, `SES_AWS_SECRET_ACCESS_KEY`, `SES_FROM` (todos únicos, brand-wide) y el par `APP_BASE_URL_QA` / `APP_BASE_URL_PROD` (elegido por `callerEnv`, vía `appBaseUrl(env)`).
 - **Tabla `auth_email_throttle`** (migración `011`): solo accesible por service role (RLS habilitado sin policies).
