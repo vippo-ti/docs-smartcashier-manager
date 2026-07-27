@@ -47,4 +47,4 @@ No. La suspensión es un trámite que solo puede iniciar Gerencia Operaciones o 
 
 ### "¿Puedo cambiar mi contraseña?"
 
-No directamente. Pídele al Maintainer que te haga el reset. Esto es por seguridad — solo Maintainer tiene la capacidad de resetear passwords.
+Sí, tú mismo puedes hacerlo sin pedir ayuda. Desde la pantalla de inicio de sesión, click en **"¿Olvidaste tu contraseña?"**, ingresa tu email y sigue el enlace que llega a tu correo para elegir una nueva contraseña. Ver la guía completa en [Recuperar contraseña](../acceso/recuperar-contrasena.md). Si no tienes acceso a tu correo, como respaldo un Maintainer también puede resetearla desde la sección "Usuarios".
